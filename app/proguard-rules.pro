@@ -1,0 +1,3 @@
+-keep class com.wavelock.shizuku.** { *; }
+-keep class rikka.shizuku.** { *; }
+-dontwarn rikka.shizuku.**

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Monochrome Rising Signal-Bar W with center keyhole cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M2.2,9.8 L5.2,9.8 L7.7,18.2 L9.9,7.0 L13.1,7.0 L15.4,18.2 L18.8,4.0 L21.8,4.0 L17.3,20.0 L14.1,20.0 L11.5,12.2 L8.9,20.0 L5.7,20.0 Z M11.5,8.6 A1.35,1.35 0 1,0 11.5,11.3 A1.35,1.35 0 1,0 11.5,8.6 Z" />
+</vector>
