@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Call
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.WarningAmber
@@ -33,7 +31,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -66,23 +63,11 @@ fun VoLteGuideSheet(
                 .padding(bottom = 28.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(WaveColors.SurfaceCyanTint)
-                        .border(1.dp, WaveColors.ElectricCyan.copy(alpha = 0.45f), RoundedCornerShape(13.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Call,
-                        contentDescription = null,
-                        tint = WaveColors.ElectricCyan,
-                        modifier = Modifier.size(20.dp)
-                    )
-                }
-                Spacer(Modifier.width(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
                 Column {
                     Text(
                         text = "VoLTE Call Safety",
@@ -93,20 +78,26 @@ fun VoLteGuideSheet(
                     Text(
                         text = "${guide.carrierName} SIM",
                         fontSize = 12.sp,
-                        color = WaveColors.ElectricCyan
+                        color = WaveColors.TextSecondary
                     )
                 }
+                CarrierLogoPill(
+                    carrierId = carrierId,
+                    fallbackName = guide.carrierName,
+                    height = 28.dp,
+                    maxWidth = 92.dp
+                )
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(if (isVoLteRegistered) WaveColors.SurfaceEmeraldTint else WaveColors.CardSurfaceElevated)
+                    .background(if (isVoLteRegistered) WaveColors.SurfaceEmeraldTint else WaveColors.SurfaceAmberTint)
                     .border(
                         width = 1.dp,
                         color = if (isVoLteRegistered) {
-                            WaveColors.StatusDotGreen.copy(alpha = 0.55f)
+                            WaveColors.Emerald.copy(alpha = 0.55f)
                         } else {
                             WaveColors.AmberWarn.copy(alpha = 0.55f)
                         },
@@ -120,7 +111,7 @@ fun VoLteGuideSheet(
                         .size(28.dp)
                         .clip(CircleShape)
                         .background(
-                            (if (isVoLteRegistered) WaveColors.StatusDotGreen else WaveColors.AmberWarn)
+                            (if (isVoLteRegistered) WaveColors.EmeraldBright else WaveColors.AmberWarn)
                                 .copy(alpha = 0.2f)
                         ),
                     contentAlignment = Alignment.Center
@@ -128,7 +119,7 @@ fun VoLteGuideSheet(
                     Icon(
                         imageVector = if (isVoLteRegistered) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
                         contentDescription = null,
-                        tint = if (isVoLteRegistered) WaveColors.StatusDotGreen else WaveColors.AmberWarn,
+                        tint = if (isVoLteRegistered) WaveColors.EmeraldBright else WaveColors.AmberWarn,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -162,7 +153,7 @@ fun VoLteGuideSheet(
                         .weight(1f)
                         .height(44.dp),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, WaveColors.CardBorder),
+                    border = BorderStroke(1.dp, WaveColors.BorderActive),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = WaveColors.TextPrimary)
                 ) {
                     Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -177,25 +168,17 @@ fun VoLteGuideSheet(
                             .weight(1f)
                             .height(44.dp),
                         shape = RoundedCornerShape(12.dp),
-                        contentPadding = PaddingValues(0.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = WaveColors.PrimaryAction,
+                            contentColor = WaveColors.OnPrimaryAction
+                        )
                     ) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(44.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(WaveColors.PrimaryButtonGradient),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = guide.actionLabel,
-                                color = Color.White,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
-                            )
-                        }
+                        Text(
+                            text = guide.actionLabel,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1
+                        )
                     }
                 }
             }

@@ -1,6 +1,7 @@
 package com.wavelock
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.wavelock.control.BandLockController
@@ -12,6 +13,7 @@ import com.wavelock.radio.CellularTelemetryRepository
 import com.wavelock.radio.RadioSnapshot
 import com.wavelock.radio.SpeedCheckEngine
 import com.wavelock.radio.SpeedCheckResult
+import com.wavelock.radio.SpeedTestPhase
 import com.wavelock.service.AutoLockStateMachine
 import com.wavelock.service.GuardianStatus
 import com.wavelock.service.WaveLockGuardianService
@@ -61,8 +63,12 @@ data class WaveLockUiState(
     val isApplyingLock: Boolean = false,
     val showShizukuSheet: Boolean = false,
     val isTestingSpeed: Boolean = false,
+    val speedTestPhase: SpeedTestPhase = SpeedTestPhase.IDLE,
     val speedProgress: Float = 0f,
     val liveSpeedMbps: Double? = null,
+    val liveTestPingMs: Int? = null,
+    val liveTestJitterMs: Int? = null,
+    val speedSamples: List<Double> = emptyList(),
     val lastSpeedResult: SpeedCheckResult? = null,
     val showVoLteSheet: Boolean = false,
     val showAboutSheet: Boolean = false,
@@ -79,19 +85,21 @@ data class WaveLockUiState(
 
 class WaveLockViewModel(application: Application) : AndroidViewModel(application) {
 
-    private val appCtx = application.applicationContext
-    private val telemetryRepo = CellularTelemetryRepository(appCtx)
-    val bandController = BandLockController(appCtx)
+    private val appCtx: Context
+        get() = getApplication<Application>().applicationContext
+
+    private val telemetryRepo = CellularTelemetryRepository(application.applicationContext)
+    val bandController = BandLockController(application.applicationContext)
 
     private val _uiState = MutableStateFlow(
         WaveLockUiState(
             shizukuInstalled = bandController.isShizukuInstalled(),
             shizukuOutdatedForAndroid16 = bandController.isShizukuOutdatedForAndroid16(),
             deviceHint = OemBandMenuLauncher.detectDeviceHint(),
-            selectedSubId = WaveLockPrefs.getSelectedSubId(appCtx).takeIf { it > 0 },
-            selectedNetworkPreset = WaveLockPrefs.getNetworkPreset(appCtx),
-            manualLteBands = WaveLockPrefs.getManualLteBands(appCtx),
-            manualNrBands = WaveLockPrefs.getManualNrBands(appCtx)
+            selectedSubId = WaveLockPrefs.getSelectedSubId(application.applicationContext).takeIf { it > 0 },
+            selectedNetworkPreset = WaveLockPrefs.getNetworkPreset(application.applicationContext),
+            manualLteBands = WaveLockPrefs.getManualLteBands(application.applicationContext),
+            manualNrBands = WaveLockPrefs.getManualNrBands(application.applicationContext)
         )
     )
     val uiState: StateFlow<WaveLockUiState> = _uiState.asStateFlow()
@@ -187,7 +195,6 @@ class WaveLockViewModel(application: Application) : AndroidViewModel(application
         val update = _uiState.value.availableUpdate ?: return
         if (_uiState.value.updateStage == UpdateInstallStage.DOWNLOADING) return
 
-        // If already downloaded cleanly, launch installer directly
         val cached = downloadedApkFile
         if (cached != null && cached.exists() && cached.length() > 100_000L) {
             triggerInstallFromFile(cached)
@@ -292,15 +299,23 @@ class WaveLockViewModel(application: Application) : AndroidViewModel(application
             _uiState.update {
                 it.copy(
                     isTestingSpeed = true,
-                    speedProgress = 0.08f,
-                    liveSpeedMbps = null
+                    speedTestPhase = SpeedTestPhase.PINGING,
+                    speedProgress = 0.05f,
+                    liveSpeedMbps = 0.0,
+                    liveTestPingMs = null,
+                    liveTestJitterMs = null,
+                    speedSamples = emptyList()
                 )
             }
-            val result = SpeedCheckEngine.runQuickTest(currentBand) { progress, liveMbps ->
+            val result = SpeedCheckEngine.runQuickTest(currentBand) { tick ->
                 _uiState.update {
                     it.copy(
-                        speedProgress = progress,
-                        liveSpeedMbps = liveMbps ?: it.liveSpeedMbps
+                        speedTestPhase = tick.phase,
+                        speedProgress = tick.progress,
+                        liveSpeedMbps = tick.liveMbps ?: it.liveSpeedMbps,
+                        liveTestPingMs = tick.pingMs ?: it.liveTestPingMs,
+                        liveTestJitterMs = tick.jitterMs ?: it.liveTestJitterMs,
+                        speedSamples = if (tick.samples.isNotEmpty()) tick.samples else it.speedSamples
                     )
                 }
             }
@@ -308,14 +323,19 @@ class WaveLockViewModel(application: Application) : AndroidViewModel(application
                 if (result != null) {
                     st.copy(
                         isTestingSpeed = false,
+                        speedTestPhase = SpeedTestPhase.DONE,
                         speedProgress = 1f,
                         liveSpeedMbps = result.downloadMbps,
+                        liveTestPingMs = result.pingMs,
+                        liveTestJitterMs = result.jitterMs,
+                        speedSamples = result.samples,
                         lastSpeedResult = result,
                         snapshot = st.snapshot.copy(livePingMs = result.pingMs)
                     )
                 } else {
                     st.copy(
                         isTestingSpeed = false,
+                        speedTestPhase = SpeedTestPhase.IDLE,
                         speedProgress = 0f,
                         statusBanner = "Speed test failed — check mobile data"
                     )
@@ -418,7 +438,13 @@ class WaveLockViewModel(application: Application) : AndroidViewModel(application
             WaveLockPrefs.setNetworkPreset(appCtx, _uiState.value.selectedNetworkPreset)
             WaveLockGuardianService.start(appCtx, subId, slotIndex, _uiState.value.selectedNetworkPreset)
             _uiState.update {
-                it.copy(statusBanner = "Auto Lock enabled")
+                it.copy(
+                    guardian = it.guardian.copy(
+                        isRunning = true,
+                        state = AutoLockStateMachine.State.SCANNING
+                    ),
+                    statusBanner = "Auto Lock enabled"
+                )
             }
         } else {
             unlockAllBands()

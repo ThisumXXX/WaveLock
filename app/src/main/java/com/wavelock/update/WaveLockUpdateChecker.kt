@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.wavelock.BuildConfig
@@ -272,23 +271,16 @@ object WaveLockUpdateChecker {
         }.getOrDefault(false)
     }
 
-    fun canInstallPackages(context: Context): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            context.packageManager.canRequestPackageInstalls()
-        } else {
-            true
-        }
-    }
+    fun canInstallPackages(context: Context): Boolean =
+        context.packageManager.canRequestPackageInstalls()
 
     fun openUnknownSourcesSettings(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            runCatching {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                    Uri.parse("package:${context.packageName}")
-                ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivity(intent)
-            }
+        runCatching {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                Uri.parse("package:${context.packageName}")
+            ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(intent)
         }
     }
 
@@ -363,8 +355,18 @@ object WaveLockUpdateChecker {
 
     private fun String.cleanReleaseNotes(): String {
         return lineSequence()
-            .map { it.trim().removePrefix("#").removePrefix("#").removePrefix("#").removePrefix("-").removePrefix("*").trim() }
-            .filter { it.isNotBlank() }
+            .map {
+                it.trim()
+                    .replace("**", "")
+                    .replace("`", "")
+                    .removePrefix("###")
+                    .removePrefix("##")
+                    .removePrefix("#")
+                    .removePrefix("-")
+                    .removePrefix("*")
+                    .trim()
+            }
+            .filter { it.isNotBlank() && it != "---" }
             .take(4)
             .joinToString(" · ")
             .take(220)

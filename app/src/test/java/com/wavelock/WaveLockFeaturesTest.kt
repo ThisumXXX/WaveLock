@@ -2,6 +2,7 @@ package com.wavelock
 
 import com.wavelock.radio.SriLankaCarrierId
 import com.wavelock.radio.VoLteHelper
+import com.wavelock.ui.mapMbpsToGaugeFraction
 import com.wavelock.update.WaveLockUpdateChecker
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -11,6 +12,15 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WaveLockFeaturesTest {
+
+    @Test
+    fun speedGaugeLogarithmicScaleMapsRealWorldMbpsSmoothly() {
+        assertEquals(0f, mapMbpsToGaugeFraction(0.0), 0.001f)
+        assertTrue(mapMbpsToGaugeFraction(5.0) in 0.35f..0.42f)
+        assertTrue(mapMbpsToGaugeFraction(15.0) in 0.56f..0.63f)
+        assertTrue(mapMbpsToGaugeFraction(50.0) in 0.82f..0.88f)
+        assertEquals(1.0f, mapMbpsToGaugeFraction(150.0), 0.001f)
+    }
 
     @Test
     fun semanticVersionComparisonHandlesMajorMinorPatchAndPrefixes() {

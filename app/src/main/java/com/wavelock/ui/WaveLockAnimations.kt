@@ -56,14 +56,14 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Precision vector rendering of WaveLock's Rising Signal-Bar 'W' + Hidden Keyhole
- * mark (Option 1) enhanced with vibrant Royal Cobalt -> Electric Cyan -> White light gradient.
+ * Precision vector rendering of WaveLock's Rising Signal-Bar 'W' + Hidden Keyhole mark
+ * tuned for the high-contrast neutral Carbon Graphite + Emerald/White aesthetic.
  */
 @Composable
 fun RisingWLogoMark(
     modifier: Modifier = Modifier,
     progress: Float = 1f,
-    keyholeColor: Color = Color(0xFF081226)
+    keyholeColor: Color = Color(0xFF141418)
 ) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -80,7 +80,6 @@ fun RisingWLogoMark(
         val pKey = ((progress - 0.44f) / 0.34f).coerceIn(0f, 1f)
         val p4 = ((progress - 0.42f) / 0.50f).coerceIn(0f, 1f)
 
-        // Stroke 1: Leftmost deep indigo-cobalt column
         if (p1 > 0.01f) {
             val topY1 = lerpY(sy(44f), p1)
             val path1 = Path().apply {
@@ -93,14 +92,13 @@ fun RisingWLogoMark(
             drawPath(
                 path = path1,
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF4F46E5), Color(0xFF1E3A8A)),
+                    colors = listOf(Color(0xFF52525B), Color(0xFF3F3F46)),
                     startY = topY1,
                     endY = baseY
                 )
             )
         }
 
-        // Stroke 2: Inner-left royal-blue rising leg
         if (p2 > 0.01f) {
             val peakY = lerpY(sy(31f), p2)
             val archInnerY = lerpY(sy(58f), p2)
@@ -115,14 +113,13 @@ fun RisingWLogoMark(
             drawPath(
                 path = path2,
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF3B82F6), Color(0xFF1D4ED8)),
+                    colors = listOf(Color(0xFF10B981), Color(0xFF059669)),
                     startY = peakY,
                     endY = baseY
                 )
             )
         }
 
-        // Stroke 3: Inner-right electric-cyan descending leg
         if (p3 > 0.01f) {
             val peakY = lerpY(sy(31f), p3)
             val archInnerY = lerpY(sy(58f), p3)
@@ -137,14 +134,13 @@ fun RisingWLogoMark(
             drawPath(
                 path = path3,
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF22D3EE), Color(0xFF0284C7)),
+                    colors = listOf(Color(0xFF34D399), Color(0xFF14B8A6)),
                     startY = peakY,
                     endY = baseY
                 )
             )
         }
 
-        // Hidden Keyhole Cutout at center peak of the 'W'
         if (pKey > 0.05f) {
             val kr = sx(5.6f) * pKey
             val cx = sx(50f)
@@ -162,7 +158,6 @@ fun RisingWLogoMark(
             )
         }
 
-        // Stroke 4: Tallest rightmost rising signal bar (luminous pure white)
         if (p4 > 0.01f) {
             val topY4 = lerpY(sy(15f), p4)
             val path4 = Path().apply {
@@ -175,7 +170,7 @@ fun RisingWLogoMark(
             drawPath(
                 path = path4,
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color.White, Color(0xFFE0F2FE)),
+                    colors = listOf(Color.White, Color(0xFFE4E4E7)),
                     startY = topY4,
                     endY = baseY
                 )
@@ -184,16 +179,12 @@ fun RisingWLogoMark(
     }
 }
 
-/**
- * Calm ~1.0s executive launch animation revealing the 4 ascending signal-bar strokes
- * of the Rising 'W' + Keyhole emblem over a luminous cyan-indigo aurora halo.
- */
 @Composable
 fun WaveLockLaunchIntroOverlay(visible: Boolean) {
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(animationSpec = tween(100)),
-        exit = fadeOut(animationSpec = tween(320, easing = FastOutSlowInEasing))
+        exit = fadeOut(animationSpec = tween(300, easing = FastOutSlowInEasing))
     ) {
         val reveal = remember { Animatable(0f) }
         val textAlpha = remember { Animatable(0f) }
@@ -201,33 +192,28 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
         LaunchedEffect(Unit) {
             reveal.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 680, easing = FastOutSlowInEasing)
             )
         }
         LaunchedEffect(Unit) {
             textAlpha.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 500, delayMillis = 240, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 480, delayMillis = 220, easing = FastOutSlowInEasing)
             )
         }
 
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color(0xFF08142C), WaveColors.PureBlack)
-                    )
-                ),
+                .background(WaveColors.PureBlack),
             contentAlignment = Alignment.Center
         ) {
-            Canvas(modifier = Modifier.size(250.dp)) {
+            Canvas(modifier = Modifier.size(240.dp)) {
                 val r = (size.minDimension / 2f) * (0.65f + 0.35f * reveal.value)
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            WaveColors.ElectricCyan.copy(alpha = 0.24f * reveal.value),
-                            WaveColors.PrimaryIndigo.copy(alpha = 0.16f * reveal.value),
+                            WaveColors.Emerald.copy(alpha = 0.22f * reveal.value),
                             Color.Transparent
                         ),
                         center = center,
@@ -244,7 +230,7 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
                 RisingWLogoMark(
                     modifier = Modifier.size(94.dp),
                     progress = reveal.value,
-                    keyholeColor = Color(0xFF060E1F)
+                    keyholeColor = WaveColors.PureBlack
                 )
                 Spacer(Modifier.height(16.dp))
                 Text(
@@ -260,8 +246,8 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "4G · 5G Smart Band Lock",
-                    color = WaveColors.ElectricCyan.copy(alpha = 0.85f),
+                    text = "4G · 5G Smart Signal Lock",
+                    color = WaveColors.EmeraldBright,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     modifier = Modifier.graphicsLayer {
@@ -274,8 +260,8 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
 }
 
 /**
- * Auto-animated 4-column live signal bar visualizer rendered purely inside Canvas
- * with vibrant Cobalt -> Electric Cyan -> Aurora Emerald luminous bars.
+ * High-contrast 4-column animated signal bar visualizer using clear Emerald / Teal / Amber
+ * strength colors against clean charcoal tracks.
  */
 @Composable
 fun AnimatedSignalBarsMeter(
@@ -323,19 +309,18 @@ fun AnimatedSignalBarsMeter(
 
     val levels = listOf(level0, level1, level2, level3)
     val maxHeightFractions = listOf(0.36f, 0.56f, 0.78f, 1.0f)
-    val barGradients = listOf(
-        Color(0xFF4F46E5) to Color(0xFF3B82F6),
-        Color(0xFF2563EB) to Color(0xFF0EA5E9),
-        Color(0xFF0284C7) to Color(0xFF22D3EE),
-        Color(0xFF10B981) to Color(0xFFA7F3D0)
-    )
+    val barColorPair = when {
+        isLocked || clampedBars >= 3 -> WaveColors.Emerald to WaveColors.EmeraldBright
+        clampedBars == 2 -> Color(0xFFD97706) to WaveColors.AmberWarn
+        else -> Color(0xFFE11D48) to WaveColors.AmberWarn
+    }
 
-    Canvas(modifier = modifier.size(width = 52.dp, height = 40.dp)) {
+    Canvas(modifier = modifier.size(width = 50.dp, height = 38.dp)) {
         val barCount = 4
         val gap = 4.5.dp.toPx()
         val barW = (size.width - gap * (barCount - 1)) / barCount
         val corner = CornerRadius(barW * 0.45f, barW * 0.45f)
-        val trackColor = Color(0xFF152645)
+        val trackColor = Color(0xFF272730)
 
         for (i in 0 until barCount) {
             val left = i * (barW + gap)
@@ -358,11 +343,11 @@ fun AnimatedSignalBarsMeter(
                     val breathe = if (isLocked) {
                         0.92f + 0.08f * sin(wavePhase)
                     } else {
-                        0.84f + 0.16f * normalizedWave
+                        0.86f + 0.14f * normalizedWave
                     }
                     (levels[i] * breathe).coerceIn(0f, 1f)
                 }
-                else -> 0.18f * normalizedWave
+                else -> 0.14f * normalizedWave
             }
 
             if (activeFill > 0.02f) {
@@ -372,22 +357,11 @@ fun AnimatedSignalBarsMeter(
                 val alpha = when {
                     isScanning -> 0.58f + 0.42f * normalizedWave
                     isRealActive -> 0.88f + 0.12f * normalizedWave
-                    else -> 0.24f
+                    else -> 0.22f
                 }
 
-                val isHighestActive = !isScanning && i == (clampedBars - 1) && clampedBars > 0
-                val bottomCol = barGradients[i].first.copy(alpha = alpha)
-                val topCol = (if (isHighestActive) Color(0xFFF0FDFA) else barGradients[i].second)
-                    .copy(alpha = alpha)
-
-                if (isRealActive) {
-                    drawRoundRect(
-                        color = WaveColors.ElectricCyan.copy(alpha = 0.18f * alpha),
-                        topLeft = Offset(left - 1.2.dp.toPx(), drawTop - 1.2.dp.toPx()),
-                        size = Size(barW + 2.4.dp.toPx(), drawH + 2.4.dp.toPx()),
-                        cornerRadius = corner
-                    )
-                }
+                val bottomCol = (if (isScanning) WaveColors.TealAccent else barColorPair.first).copy(alpha = alpha)
+                val topCol = (if (isScanning) WaveColors.EmeraldBright else barColorPair.second).copy(alpha = alpha)
 
                 drawRoundRect(
                     brush = Brush.verticalGradient(
@@ -404,9 +378,6 @@ fun AnimatedSignalBarsMeter(
     }
 }
 
-/**
- * Luminous lock orb with electric-cyan/emerald expanding concentric radar rings when Locked or Scanning.
- */
 @Composable
 fun AnimatedLockOrb(
     isActive: Boolean,
@@ -414,17 +385,17 @@ fun AnimatedLockOrb(
     modifier: Modifier = Modifier
 ) {
     val bgColor by animateColorAsState(
-        targetValue = if (isActive) Color(0xFF0E2F44) else Color(0xFF101D38),
+        targetValue = if (isActive) WaveColors.SurfaceEmeraldTint else WaveColors.CardSurfaceElevated,
         animationSpec = tween(260),
         label = "orb_bg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (isActive) WaveColors.ElectricCyan else Color(0xFF233A63),
+        targetValue = if (isActive) WaveColors.EmeraldBright else WaveColors.CardBorder,
         animationSpec = tween(260),
         label = "orb_border"
     )
     val iconTint by animateColorAsState(
-        targetValue = if (isActive) WaveColors.ElectricCyan else WaveColors.AccentBlue,
+        targetValue = if (isActive) WaveColors.EmeraldBright else WaveColors.TextSecondary,
         animationSpec = tween(260),
         label = "orb_tint"
     )
@@ -446,7 +417,7 @@ fun AnimatedLockOrb(
     )
 
     Box(
-        modifier = modifier.size(56.dp),
+        modifier = modifier.size(54.dp),
         contentAlignment = Alignment.Center
     ) {
         if (isActive || isScanning) {
@@ -458,7 +429,7 @@ fun AnimatedLockOrb(
                     val alpha = (1f - p) * 0.42f
                     val radius = baseR + maxExpand * p
                     drawCircle(
-                        color = WaveColors.ElectricCyan.copy(alpha = alpha),
+                        color = WaveColors.EmeraldBright.copy(alpha = alpha),
                         radius = radius,
                         style = Stroke(width = 1.3.dp.toPx())
                     )
@@ -468,34 +439,32 @@ fun AnimatedLockOrb(
 
         Box(
             modifier = Modifier
-                .size(48.dp)
+                .size(46.dp)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                 }
-                .clip(RoundedCornerShape(15.dp))
+                .clip(RoundedCornerShape(14.dp))
                 .background(bgColor)
-                .border(1.2.dp, borderColor, RoundedCornerShape(15.dp)),
+                .border(1.2.dp, borderColor, RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
                 imageVector = if (isActive) Icons.Rounded.Lock else Icons.Rounded.LockOpen,
                 contentDescription = null,
                 tint = iconTint,
-                modifier = Modifier.size(22.dp)
+                modifier = Modifier.size(21.dp)
             )
         }
     }
 }
 
-/**
- * Dual-harmonic luminous RF aurora wave strip rendered purely in Canvas with edge tapering.
- */
 @Composable
 fun LiveRfWaveStrip(
     isActive: Boolean,
     isScanning: Boolean,
     signalBars: Int,
+    accentColor: Color = WaveColors.EmeraldBright,
     modifier: Modifier = Modifier
 ) {
     val infinite = rememberInfiniteTransition(label = "rf_wave_strip")
@@ -518,11 +487,11 @@ fun LiveRfWaveStrip(
 
     val ampFactor by animateFloatAsState(
         targetValue = when {
-            isScanning -> 0.88f
-            isActive -> 0.78f
-            signalBars >= 3 -> 0.65f
-            signalBars >= 1 -> 0.48f
-            else -> 0.22f
+            isScanning -> 0.86f
+            isActive -> 0.76f
+            signalBars >= 3 -> 0.62f
+            signalBars >= 1 -> 0.46f
+            else -> 0.2f
         },
         animationSpec = tween(420),
         label = "rf_amp"
@@ -531,7 +500,7 @@ fun LiveRfWaveStrip(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(24.dp)
+            .height(20.dp)
     ) {
         val midY = size.height / 2f
         val maxAmp = (size.height * 0.42f) * ampFactor
@@ -545,7 +514,7 @@ fun LiveRfWaveStrip(
             val t = i.toFloat() / steps.toFloat()
             val x = i * dx
             val envelope = sin(t * PI).toFloat()
-            val y2 = midY + sin(t * 2.0 * PI * 2.2 - phase * 1.15 + 0.9).toFloat() * maxAmp * 0.72f * envelope
+            val y2 = midY + sin(t * 2.0 * PI * 2.2 - phase * 1.15 + 0.9).toFloat() * maxAmp * 0.68f * envelope
             val y1 = midY + sin(t * 2.0 * PI * 3.0 - phase).toFloat() * maxAmp * envelope
 
             if (i == 0) {
@@ -559,7 +528,7 @@ fun LiveRfWaveStrip(
 
         drawLine(
             brush = Brush.horizontalGradient(
-                listOf(Color.Transparent, Color(0xFF1D3560), Color.Transparent)
+                listOf(Color.Transparent, Color(0xFF27272F), Color.Transparent)
             ),
             start = Offset(0f, midY),
             end = Offset(size.width, midY),
@@ -571,12 +540,12 @@ fun LiveRfWaveStrip(
             brush = Brush.horizontalGradient(
                 listOf(
                     Color.Transparent,
-                    WaveColors.PrimaryIndigo.copy(alpha = 0.52f),
-                    WaveColors.PrimaryBlue.copy(alpha = 0.56f),
+                    Color(0xFF52525B).copy(alpha = 0.55f),
+                    Color(0xFF52525B).copy(alpha = 0.55f),
                     Color.Transparent
                 )
             ),
-            style = Stroke(width = 1.4.dp.toPx(), cap = StrokeCap.Round)
+            style = Stroke(width = 1.2.dp.toPx(), cap = StrokeCap.Round)
         )
 
         drawPath(
@@ -584,13 +553,13 @@ fun LiveRfWaveStrip(
             brush = Brush.horizontalGradient(
                 listOf(
                     Color.Transparent,
-                    WaveColors.ElectricCyan.copy(alpha = if (isActive || isScanning) 0.92f else 0.65f),
-                    Color(0xFF6EE7B7).copy(alpha = if (isActive) 0.95f else 0.55f),
-                    WaveColors.AccentBlue.copy(alpha = if (isActive || isScanning) 0.92f else 0.65f),
+                    accentColor.copy(alpha = if (isActive || isScanning) 0.9f else 0.65f),
+                    Color.White.copy(alpha = if (isActive) 0.85f else 0.45f),
+                    accentColor.copy(alpha = if (isActive || isScanning) 0.9f else 0.65f),
                     Color.Transparent
                 )
             ),
-            style = Stroke(width = 1.8.dp.toPx(), cap = StrokeCap.Round)
+            style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
         )
     }
 }

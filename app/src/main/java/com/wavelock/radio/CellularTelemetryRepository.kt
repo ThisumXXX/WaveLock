@@ -95,10 +95,15 @@ class CellularTelemetryRepository(private val context: Context) {
             val rawName = info.carrierName?.toString()?.takeIf { it.isNotBlank() }
                 ?: info.displayName?.toString().orEmpty()
             val profile = SriLankaCarrierDb.detect(mccMnc, rawName)
+            val cleanName = if (profile.id != SriLankaCarrierId.GENERIC) {
+                profile.displayName
+            } else {
+                rawName.ifBlank { profile.displayName }
+            }
             SimSlotInfo(
                 subId = info.subscriptionId,
                 slotIndex = info.simSlotIndex,
-                carrierName = if (rawName.isNotBlank()) rawName else profile.displayName,
+                carrierName = cleanName,
                 mccMnc = mccMnc,
                 profile = profile,
                 isDefaultData = info.subscriptionId == defaultDataSubId

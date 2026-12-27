@@ -7,6 +7,9 @@ import com.wavelock.control.BandLockController
 import com.wavelock.control.NetworkModePreset
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -16,6 +19,8 @@ import kotlinx.coroutines.launch
  */
 class WaveLockTileService : TileService() {
 
+    private val tileScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override fun onStartListening() {
         super.onStartListening()
         refreshTileState()
@@ -24,20 +29,30 @@ class WaveLockTileService : TileService() {
     override fun onClick() {
         super.onClick()
         val appCtx = applicationContext
-        val currentlyActive = WaveLockGuardianService.status.value.isRunning ||
-            WaveLockPrefs.isAutoLockEnabled(appCtx)
+        val serviceRunning = WaveLockGuardianService.status.value.isRunning
+        val currentlyActive = serviceRunning || WaveLockPrefs.isAutoLockEnabled(appCtx)
 
         val subId = WaveLockPrefs.getSelectedSubId(appCtx)
         val slotIndex = WaveLockPrefs.getSelectedSlotIndex(appCtx)
 
         if (currentlyActive) {
             WaveLockPrefs.setAutoLockEnabled(appCtx, false)
-            WaveLockGuardianService.stop(appCtx)
-            CoroutineScope(Dispatchers.IO).launch {
-                runCatching {
+            if (serviceRunning) {
+                // Guardian service owns an active Shizuku binding and unlocks cleanly on STOP
+                WaveLockGuardianService.stop(appCtx)
+            } else {
+                // Fallback unlock if the guardian process had already been killed by OS
+                tileScope.launch {
                     val ctrl = BandLockController(appCtx)
-                    ctrl.registerShizukuListeners()
-                    ctrl.unlockAllBands(subId, slotIndex)
+                    try {
+                        ctrl.registerShizukuListeners()
+                        delay(350L)
+                        ctrl.unlockAllBands(subId, slotIndex)
+                    } catch (_: Exception) {
+                        // Best effort unlock
+                    } finally {
+                        ctrl.unregisterShizukuListeners()
+                    }
                 }
             }
             updateTileUi(active = false, subtitleText = "Off")
@@ -55,6 +70,11 @@ class WaveLockTileService : TileService() {
             }
             updateTileUi(active = true, subtitleText = effectivePreset.label)
         }
+    }
+
+    override fun onDestroy() {
+        tileScope.cancel()
+        super.onDestroy()
     }
 
     private fun refreshTileState() {

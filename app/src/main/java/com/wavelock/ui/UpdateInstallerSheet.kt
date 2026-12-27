@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,7 +33,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -76,15 +74,15 @@ fun UpdateInstallerSheet(
                 Box(
                     modifier = Modifier
                         .size(44.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(WaveColors.SurfaceCyanTint)
-                        .border(1.dp, WaveColors.ElectricCyan.copy(alpha = 0.5f), RoundedCornerShape(14.dp)),
+                        .clip(RoundedCornerShape(13.dp))
+                        .background(WaveColors.SurfaceEmeraldTint)
+                        .border(1.dp, WaveColors.Emerald.copy(alpha = 0.45f), RoundedCornerShape(13.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.SystemUpdate,
                         contentDescription = null,
-                        tint = WaveColors.ElectricCyan,
+                        tint = WaveColors.EmeraldBright,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -98,13 +96,12 @@ fun UpdateInstallerSheet(
                     )
                     Text(
                         text = "Installed: v${BuildConfig.VERSION_NAME} · Direct In-App Update",
-                        color = WaveColors.ElectricCyan,
+                        color = WaveColors.EmeraldBright,
                         fontSize = 12.sp
                     )
                 }
             }
 
-            // Release Notes Card
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -141,7 +138,6 @@ fun UpdateInstallerSheet(
                 )
             }
 
-            // Progress or Permission Guidance
             when (stage) {
                 UpdateInstallStage.DOWNLOADING -> {
                     Column(
@@ -149,7 +145,7 @@ fun UpdateInstallerSheet(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
                             .background(WaveColors.InnerTileSurface)
-                            .border(1.dp, WaveColors.ElectricCyan.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                            .border(1.dp, WaveColors.Emerald.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -165,7 +161,7 @@ fun UpdateInstallerSheet(
                             )
                             Text(
                                 text = "${(progress * 100).toInt()}%",
-                                color = WaveColors.ElectricCyan,
+                                color = WaveColors.EmeraldBright,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -176,7 +172,7 @@ fun UpdateInstallerSheet(
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(4.dp)),
-                            color = WaveColors.ElectricCyan,
+                            color = WaveColors.EmeraldBright,
                             trackColor = WaveColors.CardSurfaceElevated
                         )
                         if (totalBytes > 0L) {
@@ -194,7 +190,7 @@ fun UpdateInstallerSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(WaveColors.AmberWarn.copy(alpha = 0.12f))
+                            .background(WaveColors.SurfaceAmberTint)
                             .border(1.dp, WaveColors.AmberWarn.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -231,7 +227,6 @@ fun UpdateInstallerSheet(
                 else -> Unit
             }
 
-            // Primary Action CTA
             val primaryLabel = when (stage) {
                 UpdateInstallStage.IDLE -> "Download & Install Now"
                 UpdateInstallStage.DOWNLOADING -> "Downloading ${(progress * 100).toInt()}%..."
@@ -258,31 +253,18 @@ fun UpdateInstallerSheet(
                     .fillMaxWidth()
                     .height(48.dp),
                 shape = RoundedCornerShape(13.dp),
-                contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.Transparent,
-                    disabledContainerColor = Color.Transparent
+                    containerColor = WaveColors.PrimaryAction,
+                    contentColor = WaveColors.OnPrimaryAction
                 )
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(WaveColors.PrimaryButtonGradient),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(primaryIcon, null, tint = Color.White, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(
-                            text = primaryLabel,
-                            color = Color.White,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
+                Icon(primaryIcon, null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = primaryLabel,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold
+                )
             }
 
             if (stage == UpdateInstallStage.FAILED) {
@@ -290,7 +272,7 @@ fun UpdateInstallerSheet(
                     onClick = onOpenGitHubFallback,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, WaveColors.CardBorder),
+                    border = BorderStroke(1.dp, WaveColors.BorderActive),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = WaveColors.TextSecondary)
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(15.dp))

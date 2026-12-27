@@ -25,19 +25,17 @@ object WaveLockUpdateNotifier {
     private const val NOTIF_ID = 8202
 
     fun ensureChannel(context: Context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
-                ?: return
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "WaveLock App Updates",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Alerts you when a new free WaveLock update is ready to install in-app"
-                setShowBadge(true)
-            }
-            nm.createNotificationChannel(channel)
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
+            ?: return
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            "WaveLock App Updates",
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = "Alerts you when a new free WaveLock update is ready to install in-app"
+            setShowBadge(true)
         }
+        nm.createNotificationChannel(channel)
     }
 
     fun notifyUpdateAvailable(context: Context, update: AppUpdateInfo) {

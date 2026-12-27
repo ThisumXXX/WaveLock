@@ -10,59 +10,76 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import com.wavelock.radio.SriLankaCarrierId
 
+/**
+ * High-contrast neutral Carbon Graphite palette with pure white readability
+ * and meaningful functional/carrier color accents (no blue-on-blue wash).
+ */
 object WaveColors {
-    // Aurora Obsidian Canvas
-    val PureBlack = Color(0xFF040712)
-    val DeepNavy = Color(0xFF0A142B)
-    val AuroraGlowTop = Color(0xFF0D2144)
+    // Neutral Carbon Surfaces
+    val PureBlack = Color(0xFF09090B)
+    val DeepNavy = Color(0xFF101014)
+    val CardSurface = Color(0xFF141418)
+    val CardSurfaceElevated = Color(0xFF1C1C22)
+    val InnerTileSurface = Color(0xFF19191F)
 
-    // Luminous Layered Glass Surfaces
-    val CardSurface = Color(0xFF0B1326)
-    val CardSurfaceElevated = Color(0xFF111D38)
-    val InnerTileSurface = Color(0xFF080F20)
-    val SurfaceSelectedBlue = Color(0xFF132D56)
-    val SurfaceCyanTint = Color(0xFF0D293E)
-    val SurfaceEmeraldTint = Color(0xFF0A2724)
+    // Neutral Subtle Tints
+    val SurfaceSelected = Color(0xFF23232C)
+    val SurfaceEmeraldTint = Color(0xFF0D231C)
+    val SurfaceAmberTint = Color(0xFF261E0F)
+    val SurfaceTealTint = Color(0xFF0E2326)
 
-    // Borders
-    val CardBorder = Color(0xFF1B2E52)
-    val InnerTileBorder = Color(0xFF172746)
-    val BorderSelectedBlue = Color(0xFF38BDF8)
+    // Crisp Hairline Borders
+    val CardBorder = Color(0xFF27272F)
+    val InnerTileBorder = Color(0xFF2E2E38)
+    val BorderActive = Color(0xFF3F3F4A)
 
-    // Vibrant Accents
-    val PrimaryBlue = Color(0xFF2563EB)
-    val PrimaryIndigo = Color(0xFF4F46E5)
-    val ElectricCyan = Color(0xFF22D3EE)
-    val AccentBlue = Color(0xFF38BDF8)
-    val StatusDotGreen = Color(0xFF34D399)
-    val EmeraldGlow = Color(0xFF10B981)
-    val AmberWarn = Color(0xFFFBBF24)
-    val CoralAlert = Color(0xFFFB7185)
+    // Functional Accents
+    val PrimaryAction = Color(0xFFFFFFFF)
+    val OnPrimaryAction = Color(0xFF09090B)
+    val Emerald = Color(0xFF10B981)
+    val EmeraldBright = Color(0xFF34D399)
+    val TealAccent = Color(0xFF2DD4BF)
+    val AmberWarn = Color(0xFFF59E0B)
+    val CoralAlert = Color(0xFFEF4444)
+    val SpeedPurple = Color(0xFFA855F7)
 
     // Typography
-    val TextPrimary = Color(0xFFF8FAFC)
-    val TextSecondary = Color(0xFFA5B4CE)
-    val TextMuted = Color(0xFF6B7FA1)
+    val TextPrimary = Color(0xFFFAFAFA)
+    val TextSecondary = Color(0xFFA1A1AA)
+    val TextMuted = Color(0xFF71717A)
 
-    // Reusable Premium Gradients
-    val PrimaryButtonGradient = Brush.horizontalGradient(
-        colors = listOf(Color(0xFF2563EB), Color(0xFF0EA5E9))
-    )
-    val ActiveSegmentGradient = Brush.horizontalGradient(
-        colors = listOf(Color(0xFF1D4ED8), Color(0xFF0284C7))
-    )
-    val CyanIndigoGradient = Brush.horizontalGradient(
-        colors = listOf(Color(0xFF06B6D4), Color(0xFF3B82F6), Color(0xFF6366F1))
+    // Carrier Signature Brand Colors
+    val BrandDialog = Color(0xFFED1C24)
+    val BrandMobitel = Color(0xFF22C55E)
+    val BrandHutch = Color(0xFFFF6601)
+    val BrandAirtel = Color(0xFFE40000)
+
+    fun carrierBrandColor(id: SriLankaCarrierId): Color = when (id) {
+        SriLankaCarrierId.DIALOG -> BrandDialog
+        SriLankaCarrierId.MOBITEL -> BrandMobitel
+        SriLankaCarrierId.HUTCH -> BrandHutch
+        SriLankaCarrierId.AIRTEL -> BrandAirtel
+        SriLankaCarrierId.GENERIC -> EmeraldBright
+    }
+
+    val SpeedGaugeBrush = Brush.sweepGradient(
+        colors = listOf(
+            Color(0xFF10B981),
+            Color(0xFF2DD4BF),
+            Color(0xFF38BDF8),
+            Color(0xFFA855F7)
+        )
     )
 }
 
 private val WaveLockDarkScheme = darkColorScheme(
-    primary = WaveColors.PrimaryBlue,
-    onPrimary = Color.White,
-    secondary = WaveColors.ElectricCyan,
-    onSecondary = Color(0xFF040712),
-    tertiary = WaveColors.StatusDotGreen,
+    primary = WaveColors.Emerald,
+    onPrimary = Color(0xFF04140E),
+    secondary = WaveColors.TealAccent,
+    onSecondary = Color(0xFF09090B),
+    tertiary = WaveColors.EmeraldBright,
     background = WaveColors.PureBlack,
     onBackground = WaveColors.TextPrimary,
     surface = WaveColors.CardSurface,

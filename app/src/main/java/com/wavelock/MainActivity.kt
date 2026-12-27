@@ -38,8 +38,8 @@ class MainActivity : ComponentActivity() {
 
         @Suppress("DEPRECATION")
         run {
-            window.statusBarColor = 0xFF040712.toInt()
-            window.navigationBarColor = 0xFF040712.toInt()
+            window.statusBarColor = 0xFF09090B.toInt()
+            window.navigationBarColor = 0xFF09090B.toInt()
         }
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false

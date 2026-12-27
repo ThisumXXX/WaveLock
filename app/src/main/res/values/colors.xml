@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="wavelock_navy">#040712</color>
-    <color name="wavelock_ocean_blue">#2563EB</color>
-    <color name="wavelock_cyan">#22D3EE</color>
+    <color name="wavelock_navy">#09090B</color>
+    <color name="wavelock_ocean_blue">#10B981</color>
+    <color name="wavelock_cyan">#34D399</color>
 </resources>
