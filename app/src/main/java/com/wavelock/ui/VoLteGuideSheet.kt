@@ -31,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -78,7 +79,7 @@ fun VoLteGuideSheet(
                     Text(
                         text = "${guide.carrierName} SIM",
                         fontSize = 12.sp,
-                        color = WaveColors.TextSecondary
+                        color = WaveColors.AccentBlue
                     )
                 }
                 CarrierLogoPill(
@@ -92,16 +93,16 @@ fun VoLteGuideSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(if (isVoLteRegistered) WaveColors.SurfaceEmeraldTint else WaveColors.SurfaceAmberTint)
+                    .clip(RoundedCornerShape(13.dp))
+                    .background(WaveColors.CardSurfaceElevated)
                     .border(
                         width = 1.dp,
                         color = if (isVoLteRegistered) {
-                            WaveColors.Emerald.copy(alpha = 0.55f)
+                            WaveColors.StatusDotGreen.copy(alpha = 0.45f)
                         } else {
-                            WaveColors.AmberWarn.copy(alpha = 0.55f)
+                            WaveColors.AmberWarn.copy(alpha = 0.45f)
                         },
-                        shape = RoundedCornerShape(14.dp)
+                        shape = RoundedCornerShape(13.dp)
                     )
                     .padding(12.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -111,15 +112,15 @@ fun VoLteGuideSheet(
                         .size(28.dp)
                         .clip(CircleShape)
                         .background(
-                            (if (isVoLteRegistered) WaveColors.EmeraldBright else WaveColors.AmberWarn)
-                                .copy(alpha = 0.2f)
+                            (if (isVoLteRegistered) WaveColors.StatusDotGreen else WaveColors.AmberWarn)
+                                .copy(alpha = 0.16f)
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = if (isVoLteRegistered) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
                         contentDescription = null,
-                        tint = if (isVoLteRegistered) WaveColors.EmeraldBright else WaveColors.AmberWarn,
+                        tint = if (isVoLteRegistered) WaveColors.StatusDotGreen else WaveColors.AmberWarn,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -153,7 +154,7 @@ fun VoLteGuideSheet(
                         .weight(1f)
                         .height(44.dp),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, WaveColors.BorderActive),
+                    border = BorderStroke(1.dp, Color(0xFF1E3354)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = WaveColors.TextPrimary)
                 ) {
                     Icon(Icons.Rounded.Settings, contentDescription = null, modifier = Modifier.size(15.dp))
@@ -169,14 +170,14 @@ fun VoLteGuideSheet(
                             .height(44.dp),
                         shape = RoundedCornerShape(12.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = WaveColors.PrimaryAction,
-                            contentColor = WaveColors.OnPrimaryAction
+                            containerColor = WaveColors.PrimaryBlue,
+                            contentColor = Color.White
                         )
                     ) {
                         Text(
                             text = guide.actionLabel,
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1
                         )
                     }

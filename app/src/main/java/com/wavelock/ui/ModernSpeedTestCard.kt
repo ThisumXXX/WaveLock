@@ -1,8 +1,10 @@
 package com.wavelock.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,7 +28,11 @@ import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,15 +49,17 @@ import androidx.compose.ui.unit.sp
 import com.wavelock.radio.SpeedCheckResult
 import com.wavelock.radio.SpeedTestPhase
 import com.wavelock.ui.theme.WaveColors
+import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.ln
 import kotlin.math.sin
 
 /**
- * Modern Ookla/Cloudflare-style Live Radial Speedometer Card rendered cleanly
- * in Compose Canvas (60/120fps) with logarithmic speed sweep, live throughput
- * sparkline graph, instant Ping/Jitter metrics, and crisp high-contrast styling.
+ * Classic Pure Black + Deep Dark Blue Live Radial Speedometer Card:
+ *  - Sweeps live in real time during multi-stream download testing.
+ *  - After finishing, holds the measured result permanently in the Download / Ping / Jitter
+ *    stat pills below, then smoothly glides the speedometer needle & center readout back to 0.0!
  */
 @Composable
 fun ModernSpeedTestCard(
@@ -67,55 +75,74 @@ fun ModernSpeedTestCard(
     onStartTest: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val displayedMbps = if (isTesting) {
-        liveMbps ?: 0.0
-    } else {
-        lastResult?.downloadMbps ?: 0.0
-    }
-    val displayedPing = if (isTesting) livePingMs else lastResult?.pingMs
-    val displayedJitter = if (isTesting) liveJitterMs else lastResult?.jitterMs
-    val chartSamples = if (isTesting) liveSamples else lastResult?.samples.orEmpty()
+    // Gauge target returns smoothly to 0.0 after test completes while lastResult stays displayed below
+    var gaugeTargetMbps by remember { mutableDoubleStateOf(0.0) }
 
-    // Logarithmic mapping so 1–100 Mbps sweeps naturally across the 240° gauge
-    val targetSweepFraction = mapMbpsToGaugeFraction(displayedMbps)
-    val animatedFraction by animateFloatAsState(
-        targetValue = if (phase == SpeedTestPhase.PINGING && isTesting) {
-            (progress * 0.45f).coerceIn(0.05f, 0.25f)
+    LaunchedEffect(isTesting, liveMbps, lastResult) {
+        if (isTesting) {
+            gaugeTargetMbps = liveMbps ?: 0.0
+        } else if (lastResult != null) {
+            gaugeTargetMbps = lastResult.downloadMbps
+            delay(1150L)
+            gaugeTargetMbps = 0.0
         } else {
-            targetSweepFraction
+            gaugeTargetMbps = 0.0
+        }
+    }
+
+    val animatedGaugeMbps by animateFloatAsState(
+        targetValue = gaugeTargetMbps.toFloat(),
+        animationSpec = if (isTesting) {
+            spring(dampingRatio = 0.78f, stiffness = Spring.StiffnessMediumLow)
+        } else {
+            tween(durationMillis = 850, easing = FastOutSlowInEasing)
         },
-        animationSpec = spring(
-            dampingRatio = 0.72f,
-            stiffness = Spring.StiffnessLow
-        ),
+        label = "gauge_mbps_anim"
+    )
+
+    val targetFraction = if (isTesting && phase == SpeedTestPhase.PINGING) {
+        (progress * 0.40f).coerceIn(0.04f, 0.22f)
+    } else {
+        mapMbpsToGaugeFraction(gaugeTargetMbps)
+    }
+
+    val animatedFraction by animateFloatAsState(
+        targetValue = targetFraction,
+        animationSpec = if (isTesting) {
+            spring(dampingRatio = 0.75f, stiffness = Spring.StiffnessLow)
+        } else {
+            tween(durationMillis = 850, easing = FastOutSlowInEasing)
+        },
         label = "speed_gauge_sweep"
     )
 
+    val displayedPing = if (isTesting) livePingMs else lastResult?.pingMs
+    val displayedJitter = if (isTesting) liveJitterMs else lastResult?.jitterMs
+    val chartSamples = if (isTesting) liveSamples else lastResult?.samples.orEmpty()
+    val recordedMbps = lastResult?.downloadMbps
+
     val speedGrade = when {
         isTesting && phase == SpeedTestPhase.PINGING -> "Measuring Ping..."
-        isTesting -> "Testing Download..."
+        isTesting -> "Testing Live Download..."
         lastResult == null -> "Tap below to measure live speed"
-        displayedMbps >= 35.0 -> "Ultra Fast · 4K & Gaming"
-        displayedMbps >= 15.0 -> "Fast · HD Stream Ready"
-        displayedMbps >= 6.0 -> "Good · Smooth Browsing"
+        (recordedMbps ?: 0.0) >= 35.0 -> "Ultra Fast · 4K & Gaming"
+        (recordedMbps ?: 0.0) >= 15.0 -> "Fast · HD Stream Ready"
+        (recordedMbps ?: 0.0) >= 6.0 -> "Good · Smooth Browsing"
         else -> "Slow · Try another band"
-    }
-    val gradeColor = when {
-        isTesting -> WaveColors.TealAccent
-        lastResult == null -> WaveColors.TextMuted
-        displayedMbps >= 15.0 -> WaveColors.EmeraldBright
-        displayedMbps >= 6.0 -> WaveColors.TealAccent
-        else -> WaveColors.AmberWarn
     }
 
     Column(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(WaveColors.CardSurface)
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF0B162C), Color(0xFF060B16))
+                )
+            )
             .border(
                 width = 1.dp,
-                color = if (isTesting) WaveColors.Emerald.copy(alpha = 0.55f) else WaveColors.CardBorder,
+                color = if (isTesting) WaveColors.BorderSelectedBlue.copy(alpha = 0.75f) else WaveColors.CardBorder,
                 shape = RoundedCornerShape(22.dp)
             )
             .padding(18.dp),
@@ -132,14 +159,14 @@ fun ModernSpeedTestCard(
                     modifier = Modifier
                         .size(30.dp)
                         .clip(RoundedCornerShape(9.dp))
-                        .background(WaveColors.SurfaceEmeraldTint)
-                        .border(1.dp, WaveColors.Emerald.copy(alpha = 0.35f), RoundedCornerShape(9.dp)),
+                        .background(WaveColors.SurfaceSelectedBlue)
+                        .border(1.dp, WaveColors.BorderSelectedBlue.copy(alpha = 0.45f), RoundedCornerShape(9.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Speed,
                         contentDescription = null,
-                        tint = WaveColors.EmeraldBright,
+                        tint = WaveColors.AccentBlue,
                         modifier = Modifier.size(16.dp)
                     )
                 }
@@ -153,7 +180,7 @@ fun ModernSpeedTestCard(
                     )
                     Text(
                         text = speedGrade,
-                        color = gradeColor,
+                        color = if (isTesting) WaveColors.AccentBlue else WaveColors.TextSecondary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -170,7 +197,7 @@ fun ModernSpeedTestCard(
                 ) {
                     Text(
                         text = activeBandLabel,
-                        color = WaveColors.TextSecondary,
+                        color = WaveColors.AccentBlue,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -178,17 +205,14 @@ fun ModernSpeedTestCard(
             }
         }
 
-        // Radial 240° Speedometer Gauge
+        // Radial 240° Dark-Blue Speedometer Gauge
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(176.dp),
             contentAlignment = Alignment.Center
         ) {
-            Canvas(
-                modifier = Modifier
-                    .size(214.dp)
-            ) {
+            Canvas(modifier = Modifier.size(214.dp)) {
                 val strokeWidth = 14.dp.toPx()
                 val pad = strokeWidth + 10.dp.toPx()
                 val arcSize = Size(size.width - pad * 2, size.height - pad * 2)
@@ -198,7 +222,6 @@ fun ModernSpeedTestCard(
                 val center = Offset(size.width / 2f, size.height / 2f)
                 val outerR = (arcSize.width / 2f) + 12.dp.toPx()
 
-                // Subtle perimeter ticks (25 ticks across 240°)
                 val tickCount = 24
                 for (i in 0..tickCount) {
                     val frac = i.toFloat() / tickCount.toFloat()
@@ -206,12 +229,12 @@ fun ModernSpeedTestCard(
                     val isMajor = i % 4 == 0
                     val rStart = outerR - if (isMajor) 5.dp.toPx() else 2.5.dp.toPx()
                     val rEnd = outerR + if (isMajor) 2.dp.toPx() else 0.5.dp.toPx()
-                    val tickActive = frac <= animatedFraction && (isTesting || lastResult != null)
+                    val tickActive = frac <= animatedFraction && animatedFraction > 0.01f
                     drawLine(
                         color = when {
-                            tickActive -> WaveColors.EmeraldBright.copy(alpha = 0.85f)
-                            isMajor -> Color(0xFF3F3F4C)
-                            else -> Color(0xFF272730)
+                            tickActive -> WaveColors.AccentBlue.copy(alpha = 0.9f)
+                            isMajor -> Color(0xFF1F355C)
+                            else -> Color(0xFF13223B)
                         },
                         start = Offset(
                             center.x + (cos(angleRad) * rStart).toFloat(),
@@ -226,9 +249,9 @@ fun ModernSpeedTestCard(
                     )
                 }
 
-                // Background gauge track
+                // Background dark-blue gauge track
                 drawArc(
-                    color = Color(0xFF22222B),
+                    color = Color(0xFF101D35),
                     startAngle = startAngle,
                     sweepAngle = totalSweep,
                     useCenter = false,
@@ -237,19 +260,18 @@ fun ModernSpeedTestCard(
                     style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                 )
 
-                // Active luminous progress arc
                 val activeSweep = (totalSweep * animatedFraction).coerceIn(0f, totalSweep)
-                if (activeSweep > 1.5f) {
+                if (activeSweep > 1.0f) {
                     val arcBrush = Brush.horizontalGradient(
                         colors = listOf(
-                            Color(0xFF10B981),
-                            Color(0xFF2DD4BF),
-                            Color(0xFF38BDF8)
+                            Color(0xFF1E3A8A),
+                            Color(0xFF1D4ED8),
+                            Color(0xFF3B82F6),
+                            Color(0xFF60A5FA)
                         )
                     )
-                    // Soft glow behind active arc
                     drawArc(
-                        color = WaveColors.Emerald.copy(alpha = 0.22f),
+                        color = WaveColors.PrimaryBlue.copy(alpha = 0.28f),
                         startAngle = startAngle,
                         sweepAngle = activeSweep,
                         useCenter = false,
@@ -267,7 +289,6 @@ fun ModernSpeedTestCard(
                         style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                     )
 
-                    // Bright indicator dot at the tip of the sweep
                     val tipRad = (startAngle + activeSweep) * (PI / 180.0)
                     val radius = arcSize.width / 2f
                     val tipX = center.x + (cos(tipRad) * radius).toFloat()
@@ -280,17 +301,13 @@ fun ModernSpeedTestCard(
                 }
             }
 
-            // Center Digital Readout
+            // Center Digital Readout (returns smoothly to 0.0 when finished)
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.padding(top = 14.dp)
             ) {
                 Text(
-                    text = if (isTesting || lastResult != null) {
-                        "%.1f".format(displayedMbps)
-                    } else {
-                        "0.0"
-                    },
+                    text = "%.1f".format(animatedGaugeMbps.coerceAtLeast(0f)),
                     color = WaveColors.TextPrimary,
                     fontSize = 36.sp,
                     fontWeight = FontWeight.ExtraBold,
@@ -298,12 +315,11 @@ fun ModernSpeedTestCard(
                 )
                 Text(
                     text = "Mbps",
-                    color = WaveColors.TextSecondary,
+                    color = WaveColors.AccentBlue,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(6.dp))
-                // Mini Live Sparkline inside gauge lower opening
                 if (chartSamples.size >= 2) {
                     SpeedSparkline(
                         samples = chartSamples,
@@ -313,7 +329,7 @@ fun ModernSpeedTestCard(
                     )
                 } else {
                     Text(
-                        text = if (isTesting) "${(progress * 100).toInt()}%" else "4G · 5G",
+                        text = if (isTesting) "${(progress * 100).toInt()}%" else "Ready",
                         color = WaveColors.TextMuted,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Medium
@@ -322,28 +338,25 @@ fun ModernSpeedTestCard(
             }
         }
 
-        // 3 Live Result Stat Pills
+        // 3 Permanent Result Pills (keeps measured Download / Ping / Jitter cleanly even after gauge resets to 0.0)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             SpeedStatPill(
                 label = "Download",
-                value = if (lastResult != null || (isTesting && liveMbps != null)) {
-                    "${"%.1f".format(displayedMbps)} Mbps"
-                } else "--",
-                valueColor = WaveColors.EmeraldBright,
+                value = when {
+                    isTesting && liveMbps != null -> "${"%.1f".format(liveMbps)} Mbps"
+                    recordedMbps != null -> "${"%.1f".format(recordedMbps)} Mbps"
+                    else -> "--"
+                },
+                valueColor = WaveColors.AccentBlue,
                 modifier = Modifier.weight(1f)
             )
             SpeedStatPill(
                 label = "Ping",
                 value = displayedPing?.let { "$it ms" } ?: "--",
-                valueColor = when (displayedPing) {
-                    null -> WaveColors.TextPrimary
-                    in 0..65 -> WaveColors.EmeraldBright
-                    in 66..140 -> WaveColors.TealAccent
-                    else -> WaveColors.AmberWarn
-                },
+                valueColor = WaveColors.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
             SpeedStatPill(
@@ -354,16 +367,16 @@ fun ModernSpeedTestCard(
             )
         }
 
-        // Crisp High-Contrast Action Button
+        // Classic Dark-Blue Action Button
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(44.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .background(if (isTesting) WaveColors.CardSurfaceElevated else WaveColors.PrimaryAction)
+                .background(if (isTesting) WaveColors.SurfaceSelectedBlue else WaveColors.PrimaryBlue)
                 .border(
                     width = 1.dp,
-                    color = if (isTesting) WaveColors.Emerald.copy(alpha = 0.45f) else Color.Transparent,
+                    color = if (isTesting) WaveColors.BorderSelectedBlue.copy(alpha = 0.6f) else Color.Transparent,
                     shape = RoundedCornerShape(12.dp)
                 )
                 .clickable(enabled = !isTesting, onClick = onStartTest),
@@ -377,7 +390,7 @@ fun ModernSpeedTestCard(
                     else -> Icons.Rounded.PlayArrow
                 },
                 contentDescription = null,
-                tint = if (isTesting) WaveColors.EmeraldBright else WaveColors.OnPrimaryAction,
+                tint = Color.White,
                 modifier = Modifier.size(18.dp)
             )
             Spacer(Modifier.width(7.dp))
@@ -387,9 +400,9 @@ fun ModernSpeedTestCard(
                     lastResult != null -> "Test Speed Again"
                     else -> "Start Speed Test"
                 },
-                color = if (isTesting) WaveColors.TextPrimary else WaveColors.OnPrimaryAction,
+                color = Color.White,
                 fontSize = 13.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
         }
     }
@@ -450,17 +463,13 @@ private fun SpeedSparkline(
         drawPath(
             path = path,
             brush = Brush.horizontalGradient(
-                listOf(WaveColors.Emerald, WaveColors.TealAccent)
+                listOf(WaveColors.PrimaryBlue, WaveColors.AccentBlue)
             ),
             style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
         )
     }
 }
 
-/**
- * Logarithmic gauge scale: 0 Mbps -> 0.0, 5 Mbps -> 0.38, 15 Mbps -> 0.59,
- * 30 Mbps -> 0.74, 50 Mbps -> 0.85, 100+ Mbps -> 1.0.
- */
 internal fun mapMbpsToGaugeFraction(mbps: Double): Float {
     if (mbps <= 0.0) return 0f
     val normalized = ln(1.0 + mbps) / ln(1.0 + 100.0)

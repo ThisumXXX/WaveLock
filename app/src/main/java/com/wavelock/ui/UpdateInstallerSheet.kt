@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -75,14 +76,14 @@ fun UpdateInstallerSheet(
                     modifier = Modifier
                         .size(44.dp)
                         .clip(RoundedCornerShape(13.dp))
-                        .background(WaveColors.SurfaceEmeraldTint)
-                        .border(1.dp, WaveColors.Emerald.copy(alpha = 0.45f), RoundedCornerShape(13.dp)),
+                        .background(WaveColors.SurfaceSelectedBlue)
+                        .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(13.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.SystemUpdate,
                         contentDescription = null,
-                        tint = WaveColors.EmeraldBright,
+                        tint = WaveColors.AccentBlue,
                         modifier = Modifier.size(22.dp)
                     )
                 }
@@ -96,7 +97,7 @@ fun UpdateInstallerSheet(
                     )
                     Text(
                         text = "Installed: v${BuildConfig.VERSION_NAME} · Direct In-App Update",
-                        color = WaveColors.EmeraldBright,
+                        color = WaveColors.AccentBlue,
                         fontSize = 12.sp
                     )
                 }
@@ -145,7 +146,7 @@ fun UpdateInstallerSheet(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
                             .background(WaveColors.InnerTileSurface)
-                            .border(1.dp, WaveColors.Emerald.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
+                            .border(1.dp, WaveColors.BorderSelectedBlue.copy(alpha = 0.5f), RoundedCornerShape(14.dp))
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
@@ -161,7 +162,7 @@ fun UpdateInstallerSheet(
                             )
                             Text(
                                 text = "${(progress * 100).toInt()}%",
-                                color = WaveColors.EmeraldBright,
+                                color = WaveColors.AccentBlue,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
                             )
@@ -172,7 +173,7 @@ fun UpdateInstallerSheet(
                                 .fillMaxWidth()
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(4.dp)),
-                            color = WaveColors.EmeraldBright,
+                            color = WaveColors.AccentBlue,
                             trackColor = WaveColors.CardSurfaceElevated
                         )
                         if (totalBytes > 0L) {
@@ -190,7 +191,7 @@ fun UpdateInstallerSheet(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(WaveColors.SurfaceAmberTint)
+                            .background(WaveColors.AmberWarn.copy(alpha = 0.12f))
                             .border(1.dp, WaveColors.AmberWarn.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -254,8 +255,8 @@ fun UpdateInstallerSheet(
                     .height(48.dp),
                 shape = RoundedCornerShape(13.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = WaveColors.PrimaryAction,
-                    contentColor = WaveColors.OnPrimaryAction
+                    containerColor = WaveColors.PrimaryBlue,
+                    contentColor = Color.White
                 )
             ) {
                 Icon(primaryIcon, null, modifier = Modifier.size(18.dp))
@@ -263,7 +264,7 @@ fun UpdateInstallerSheet(
                 Text(
                     text = primaryLabel,
                     fontSize = 14.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
             }
 
@@ -272,7 +273,7 @@ fun UpdateInstallerSheet(
                     onClick = onOpenGitHubFallback,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, WaveColors.BorderActive),
+                    border = BorderStroke(1.dp, Color(0xFF1E3354)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = WaveColors.TextSecondary)
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(15.dp))

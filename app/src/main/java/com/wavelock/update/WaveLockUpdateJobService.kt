@@ -16,21 +16,25 @@ import kotlinx.coroutines.launch
 
 /**
  * Battery-friendly periodic background JobService (persisted across phone reboots)
- * that checks GitHub Releases (`Noname24-bot/WaveLock`) and posts a system
- * notification as soon as a newer WaveLock version is published.
+ * running at Android's fastest allowed periodic interval (15 minutes) to check
+ * GitHub Releases (`Noname24-bot/WaveLock`) and fire an instant heads-up Android
+ * notification the moment a newer WaveLock release goes live.
  */
 class WaveLockUpdateJobService : JobService() {
 
     companion object {
         const val JOB_ID = 8201
-        private const val CHECK_INTERVAL_MS = 6L * 60L * 60L * 1000L // 6 hours
-        private const val FLEX_INTERVAL_MS = 60L * 60L * 1000L // 1 hour
+        private const val CHECK_INTERVAL_MS = 15L * 60L * 1000L // 15 minutes (Android min periodic)
+        private const val FLEX_INTERVAL_MS = 5L * 60L * 1000L // 5 minutes flex
 
-        fun schedulePeriodic(context: Context) {
+        fun schedulePeriodic(context: Context, forceReschedule: Boolean = false) {
             val appCtx = context.applicationContext
             val scheduler = appCtx.getSystemService(Context.JOB_SCHEDULER_SERVICE) as? JobScheduler
                 ?: return
-            if (scheduler.getPendingJob(JOB_ID) != null) return
+            val existing = scheduler.getPendingJob(JOB_ID)
+            if (existing != null && !forceReschedule && existing.intervalMillis == CHECK_INTERVAL_MS) {
+                return
+            }
 
             val component = ComponentName(appCtx, WaveLockUpdateJobService::class.java)
             val jobInfo = JobInfo.Builder(JOB_ID, component)

@@ -49,6 +49,8 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.SimCard
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
@@ -68,6 +70,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -97,6 +100,7 @@ fun DashboardScreen(
     state: WaveLockUiState,
     onRequestPermissions: () -> Unit,
     onSelectSim: (Int) -> Unit,
+    onSwitchDataSim: () -> Unit,
     onToggleAutoLock: (Boolean) -> Unit,
     onUnlockAll: () -> Unit,
     onRescanNow: () -> Unit,
@@ -134,6 +138,12 @@ fun DashboardScreen(
         else -> activeBand.code
     }
 
+    val activeSim = snap.activeSim
+    val currentDataSim = snap.sims.firstOrNull { it.isDefaultData }
+    val showDataSimSwitchPrompt = snap.sims.size > 1 &&
+        activeSim != null &&
+        !activeSim.isDefaultData
+
     var showIntro by rememberSaveable { mutableStateOf(true) }
     LaunchedEffect(Unit) {
         if (showIntro) {
@@ -142,20 +152,25 @@ fun DashboardScreen(
         }
     }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(WaveColors.PureBlack)
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(
+                            Color(0xFF071022),
+                            WaveColors.PureBlack,
+                            WaveColors.PureBlack
+                        )
+                    )
+                )
                 .statusBarsPadding()
                 .navigationBarsPadding(),
             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 30.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 1. Clean Neutral Top Bar
+            // 1. Classic Pure Black + Deep Dark Blue Top Bar
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -167,14 +182,14 @@ fun DashboardScreen(
                             modifier = Modifier
                                 .size(38.dp)
                                 .clip(RoundedCornerShape(11.dp))
-                                .background(WaveColors.CardSurface)
-                                .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(11.dp)),
+                                .background(Color(0xFF060E1F))
+                                .border(1.dp, Color(0xFF1D3562), RoundedCornerShape(11.dp)),
                             contentAlignment = Alignment.Center
                         ) {
                             RisingWLogoMark(
                                 modifier = Modifier.size(23.dp),
                                 progress = 1f,
-                                keyholeColor = WaveColors.CardSurface
+                                keyholeColor = Color(0xFF060E1F)
                             )
                         }
                         Spacer(Modifier.width(10.dp))
@@ -188,7 +203,7 @@ fun DashboardScreen(
                             )
                             Text(
                                 text = "v${BuildConfig.VERSION_NAME} · Free",
-                                color = WaveColors.EmeraldBright,
+                                color = WaveColors.AccentBlue,
                                 fontSize = 10.sp,
                                 fontWeight = FontWeight.SemiBold
                             )
@@ -201,7 +216,7 @@ fun DashboardScreen(
                     ) {
                         val dotColor = when (state.backendMode) {
                             ControlBackendMode.SHIZUKU_READY,
-                            ControlBackendMode.ROOT_READY -> WaveColors.EmeraldBright
+                            ControlBackendMode.ROOT_READY -> WaveColors.StatusDotGreen
                             ControlBackendMode.SHIZUKU_PERMISSION_NEEDED -> WaveColors.AmberWarn
                             ControlBackendMode.GUIDED_STANDARD -> WaveColors.TextMuted
                         }
@@ -209,11 +224,7 @@ fun DashboardScreen(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(20.dp))
                                 .background(WaveColors.CardSurfaceElevated)
-                                .border(
-                                    width = 1.dp,
-                                    color = if (isPrivileged) WaveColors.Emerald.copy(alpha = 0.5f) else WaveColors.CardBorder,
-                                    shape = RoundedCornerShape(20.dp)
-                                )
+                                .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(20.dp))
                                 .clickable {
                                     if (state.backendMode == ControlBackendMode.SHIZUKU_PERMISSION_NEEDED) {
                                         onAuthorizeShizuku()
@@ -255,7 +266,7 @@ fun DashboardScreen(
                         HeaderIconButton(
                             icon = Icons.Rounded.Info,
                             contentDescription = "About",
-                            tint = WaveColors.TextPrimary,
+                            tint = WaveColors.AccentBlue,
                             onClick = onOpenAbout
                         )
                     }
@@ -274,6 +285,17 @@ fun DashboardScreen(
                 }
             }
 
+            // 1c. Top Dual-SIM Data Switch Alert Card (shown whenever selected SIM != active mobile data SIM)
+            if (showDataSimSwitchPrompt && activeSim != null) {
+                item {
+                    SwitchDataSimTopCard(
+                        targetSim = activeSim,
+                        currentDataSim = currentDataSim,
+                        onSwitchClick = onSwitchDataSim
+                    )
+                }
+            }
+
             // 2. Permission Card
             if (!snap.hasPermissions) {
                 item {
@@ -288,15 +310,15 @@ fun DashboardScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(WaveColors.SurfaceEmeraldTint)
-                            .border(1.dp, WaveColors.Emerald.copy(alpha = 0.45f), RoundedCornerShape(12.dp))
+                            .background(Color(0xFF0B1933))
+                            .border(1.dp, WaveColors.PrimaryBlue.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
                             .padding(horizontal = 12.dp, vertical = 9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = WaveColors.EmeraldBright,
+                            tint = WaveColors.AccentBlue,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(Modifier.width(8.dp))
@@ -313,7 +335,7 @@ fun DashboardScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Close,
                                 contentDescription = "Dismiss",
-                                tint = WaveColors.TextSecondary,
+                                tint = WaveColors.TextMuted,
                                 modifier = Modifier.size(15.dp)
                             )
                         }
@@ -332,7 +354,7 @@ fun DashboardScreen(
                 }
             }
 
-            // 5. High-Contrast Signal & Band Lock Hero Card
+            // 5. Classic Dark-Blue Signal & Band Lock Hero Card
             item {
                 HeroSignalCard(
                     state = state,
@@ -344,7 +366,7 @@ fun DashboardScreen(
                 )
             }
 
-            // 6. Modern Radial Speedometer Card
+            // 6. Modern Live Radial Speedometer Card (Dark Blue Theme + Auto Zero Reset)
             item {
                 ModernSpeedTestCard(
                     isTesting = state.isTestingSpeed,
@@ -376,7 +398,7 @@ fun DashboardScreen(
                 }
             }
 
-            // 8. High-Contrast Segmented Mode Bar (Pure White Active Pill)
+            // 8. Classic Dark-Blue Segmented Mode Bar
             item {
                 ModeSegmentedBar(
                     selectedTab = state.selectedTab,
@@ -429,19 +451,17 @@ fun DashboardScreen(
                     Text(
                         text = "Nearby Bands",
                         color = WaveColors.TextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 15.sp
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 14.sp
                     )
                     if (snap.hasPermissions && !snap.isLocationEnabled) {
                         Text(
                             text = "Turn on Location",
-                            color = WaveColors.AmberWarn,
+                            color = WaveColors.AccentBlue,
                             fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Medium,
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(WaveColors.SurfaceAmberTint)
-                                .border(1.dp, WaveColors.AmberWarn.copy(alpha = 0.35f), RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(6.dp))
                                 .clickable {
                                     runCatching {
                                         ctx.startActivity(
@@ -450,12 +470,12 @@ fun DashboardScreen(
                                         )
                                     }
                                 }
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                                .padding(horizontal = 4.dp, vertical = 2.dp)
                         )
                     } else {
                         Text(
-                            text = "${snap.rankedBands.size} detected",
-                            color = WaveColors.TextSecondary,
+                            text = "${snap.rankedBands.size} active",
+                            color = WaveColors.TextMuted,
                             fontSize = 12.sp
                         )
                     }
@@ -467,9 +487,9 @@ fun DashboardScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
+                            .clip(RoundedCornerShape(14.dp))
                             .background(WaveColors.CardSurface)
-                            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(16.dp))
+                            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(14.dp))
                             .padding(16.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -512,6 +532,74 @@ fun DashboardScreen(
 }
 
 @Composable
+private fun SwitchDataSimTopCard(
+    targetSim: SimSlotInfo,
+    currentDataSim: SimSlotInfo?,
+    onSwitchClick: () -> Unit
+) {
+    val currentLabel = currentDataSim?.let { "SIM ${it.slotIndex + 1} (${it.carrierName})" } ?: "other SIM"
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color(0xFF0A1B38))
+            .border(1.dp, WaveColors.BorderSelectedBlue.copy(alpha = 0.8f), RoundedCornerShape(16.dp))
+            .clickable(onClick = onSwitchClick)
+            .padding(horizontal = 13.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(WaveColors.SurfaceSelectedBlue)
+                    .border(1.dp, WaveColors.BorderSelectedBlue.copy(alpha = 0.5f), RoundedCornerShape(10.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.SwapHoriz,
+                    contentDescription = null,
+                    tint = WaveColors.AccentBlue,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            Column {
+                Text(
+                    text = "Switch Mobile Data to SIM ${targetSim.slotIndex + 1}",
+                    color = WaveColors.TextPrimary,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp
+                )
+                Text(
+                    text = "Data is on $currentLabel. Switch to ${targetSim.carrierName} for internet & lock.",
+                    color = WaveColors.TextSecondary,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Button(
+            onClick = onSwitchClick,
+            shape = RoundedCornerShape(10.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 7.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = WaveColors.PrimaryBlue,
+                contentColor = Color.White
+            )
+        ) {
+            Text("Switch", fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+        }
+    }
+}
+
+@Composable
 private fun InAppUpdateBanner(
     update: AppUpdateInfo,
     onUpdateClick: () -> Unit,
@@ -520,34 +608,26 @@ private fun InAppUpdateBanner(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(WaveColors.SurfaceEmeraldTint)
-            .border(1.dp, WaveColors.Emerald.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color(0xFF0A1A36))
+            .border(1.dp, WaveColors.BorderSelectedBlue.copy(alpha = 0.7f), RoundedCornerShape(14.dp))
             .clickable(onClick = onUpdateClick)
-            .padding(horizontal = 13.dp, vertical = 11.dp),
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(WaveColors.Emerald.copy(alpha = 0.2f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = Icons.Rounded.SystemUpdate,
-                contentDescription = null,
-                tint = WaveColors.EmeraldBright,
-                modifier = Modifier.size(18.dp)
-            )
-        }
+        Icon(
+            imageVector = Icons.Rounded.SystemUpdate,
+            contentDescription = null,
+            tint = WaveColors.AccentBlue,
+            modifier = Modifier.size(18.dp)
+        )
         Spacer(Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "WaveLock v${update.versionName} Ready",
+                text = "WaveLock v${update.versionName} Update Ready",
                 color = WaveColors.TextPrimary,
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp
+                fontWeight = FontWeight.SemiBold,
+                fontSize = 12.sp
             )
             Text(
                 text = "Tap to update directly inside app",
@@ -558,19 +638,22 @@ private fun InAppUpdateBanner(
             )
         }
         Spacer(Modifier.width(8.dp))
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(9.dp))
-                .background(WaveColors.PrimaryAction)
-                .padding(horizontal = 12.dp, vertical = 7.dp)
+        Button(
+            onClick = onUpdateClick,
+            shape = RoundedCornerShape(9.dp),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = WaveColors.PrimaryBlue,
+                contentColor = Color.White
+            )
         ) {
-            Text("Update", color = WaveColors.OnPrimaryAction, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            Text("Update", fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
         }
         IconButton(onClick = onDismiss, modifier = Modifier.size(24.dp)) {
             Icon(
                 imageVector = Icons.Rounded.Close,
                 contentDescription = "Dismiss",
-                tint = WaveColors.TextSecondary,
+                tint = WaveColors.TextMuted,
                 modifier = Modifier.size(14.dp)
             )
         }
@@ -586,7 +669,7 @@ private fun HeaderIconButton(
 ) {
     Box(
         modifier = Modifier
-            .size(35.dp)
+            .size(34.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(WaveColors.CardSurfaceElevated)
             .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(10.dp))
@@ -609,7 +692,7 @@ private fun PermissionCard(onGrantClick: () -> Unit) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(WaveColors.CardSurface)
-            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(16.dp))
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -618,7 +701,7 @@ private fun PermissionCard(onGrantClick: () -> Unit) {
             Text(
                 text = "Allow Signal Access",
                 color = WaveColors.TextPrimary,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp
             )
             Text(
@@ -633,11 +716,11 @@ private fun PermissionCard(onGrantClick: () -> Unit) {
             shape = RoundedCornerShape(10.dp),
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = WaveColors.PrimaryAction,
-                contentColor = WaveColors.OnPrimaryAction
+                containerColor = WaveColors.PrimaryBlue,
+                contentColor = Color.White
             )
         ) {
-            Text("Allow", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text("Allow", fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
         }
     }
 }
@@ -654,14 +737,13 @@ private fun DualSimCarrierBar(
     ) {
         for (sim in sims) {
             val selected = sim.subId == activeSubId
-            val brandColor = WaveColors.carrierBrandColor(sim.profile.id)
             val bg by animateColorAsState(
-                targetValue = if (selected) WaveColors.CardSurfaceElevated else WaveColors.CardSurface,
+                targetValue = if (selected) WaveColors.SurfaceSelectedBlue else WaveColors.CardSurface,
                 animationSpec = tween(200),
                 label = "sim_bg"
             )
             val border by animateColorAsState(
-                targetValue = if (selected) brandColor else WaveColors.CardBorder,
+                targetValue = if (selected) WaveColors.BorderSelectedBlue else WaveColors.CardBorder,
                 animationSpec = tween(200),
                 label = "sim_border"
             )
@@ -671,7 +753,7 @@ private fun DualSimCarrierBar(
                     .weight(1f)
                     .clip(RoundedCornerShape(16.dp))
                     .background(bg)
-                    .border(if (selected) 1.5.dp else 1.dp, border, RoundedCornerShape(16.dp))
+                    .border(if (selected) 1.4.dp else 1.dp, border, RoundedCornerShape(16.dp))
                     .clickable { onSelectSim(sim.subId) }
                     .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -685,7 +767,7 @@ private fun DualSimCarrierBar(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(if (selected) brandColor else Color(0xFF272730))
+                                .background(if (selected) WaveColors.PrimaryBlue else WaveColors.CardSurfaceElevated)
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
@@ -699,9 +781,9 @@ private fun DualSimCarrierBar(
                             Spacer(Modifier.width(5.dp))
                             Text(
                                 text = "DATA",
-                                color = WaveColors.TextMuted,
+                                color = WaveColors.AccentBlue,
                                 fontSize = 9.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.Bold
                             )
                         }
                     }
@@ -711,7 +793,7 @@ private fun DualSimCarrierBar(
                             modifier = Modifier
                                 .size(7.dp)
                                 .clip(CircleShape)
-                                .background(brandColor)
+                                .background(WaveColors.AccentBlue)
                         )
                     }
                 }
@@ -741,7 +823,6 @@ private fun HeroSignalCard(
     val activeBand = state.guardian.lockedBand ?: serving?.bandInfo
     val bestRanked = snap.rankedBands.firstOrNull { it.cell.bandInfo.code == activeBand?.code }
         ?: snap.rankedBands.firstOrNull()
-    val carrierBrand = WaveColors.carrierBrandColor(carrier.id)
 
     val signalBars = when (serving?.rsrpDbm) {
         null -> 0
@@ -749,20 +830,6 @@ private fun HeroSignalCard(
         in -98..-86 -> 3
         in -108..-99 -> 2
         else -> 1
-    }
-
-    val qualityColor = when (bestRanked?.qualityLabel) {
-        "Strong", "Excellent" -> WaveColors.EmeraldBright
-        "Good" -> WaveColors.TealAccent
-        "Fair", "Weak" -> WaveColors.AmberWarn
-        else -> WaveColors.TextPrimary
-    }
-
-    val pingColor = when (snap.livePingMs) {
-        null -> WaveColors.TextPrimary
-        in 0..65 -> WaveColors.EmeraldBright
-        in 66..140 -> WaveColors.TealAccent
-        else -> WaveColors.AmberWarn
     }
 
     val statusText = when (state.guardian.state) {
@@ -775,7 +842,7 @@ private fun HeroSignalCard(
     val showResetButton = isActive || state.selectedNetworkPreset != NetworkModePreset.AUTO
 
     val cardBorder by animateColorAsState(
-        targetValue = if (isActive) WaveColors.Emerald.copy(alpha = 0.65f) else WaveColors.CardBorder,
+        targetValue = if (isActive) WaveColors.BorderSelectedBlue.copy(alpha = 0.65f) else WaveColors.CardBorder,
         animationSpec = tween(250),
         label = "hero_border"
     )
@@ -784,12 +851,16 @@ private fun HeroSignalCard(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(22.dp))
-            .background(WaveColors.CardSurface)
-            .border(1.2.dp, cardBorder, RoundedCornerShape(22.dp))
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF0B162C), Color(0xFF060B16))
+                )
+            )
+            .border(1.dp, cardBorder, RoundedCornerShape(22.dp))
             .padding(18.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Carrier Logo + Network Type + Status Badge
+        // Real Carrier Logo + Network Type + Status Badge
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -807,7 +878,7 @@ private fun HeroSignalCard(
                     modifier = Modifier
                         .size(6.dp)
                         .clip(CircleShape)
-                        .background(if (snap.inService) WaveColors.EmeraldBright else WaveColors.CoralAlert)
+                        .background(if (snap.inService) WaveColors.StatusDotGreen else WaveColors.CoralAlert)
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
@@ -821,24 +892,24 @@ private fun HeroSignalCard(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
-                    .background(if (statusHighlighted) WaveColors.SurfaceEmeraldTint else WaveColors.InnerTileSurface)
+                    .background(if (statusHighlighted) WaveColors.SurfaceSelectedBlue else WaveColors.CardSurfaceElevated)
                     .border(
                         width = 1.dp,
-                        color = if (statusHighlighted) WaveColors.Emerald.copy(alpha = 0.6f) else WaveColors.InnerTileBorder,
+                        color = if (statusHighlighted) WaveColors.BorderSelectedBlue.copy(alpha = 0.7f) else WaveColors.CardBorder,
                         shape = RoundedCornerShape(8.dp)
                     )
-                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                    .padding(horizontal = 9.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = statusText,
-                    color = if (statusHighlighted) WaveColors.EmeraldBright else WaveColors.TextSecondary,
+                    color = if (statusHighlighted) WaveColors.AccentBlue else WaveColors.TextSecondary,
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.SemiBold
                 )
             }
         }
 
-        // Main Band Display + Lock Orb + Animated Signal Bars
+        // Main Band Display + Lock Orb + Animated Blue Signal Bars
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -859,19 +930,18 @@ private fun HeroSignalCard(
                         else -> "4G LTE"
                     },
                     color = WaveColors.TextPrimary,
-                    fontSize = 27.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.5).sp
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = (-0.4).sp
                 )
                 Text(
                     text = when {
-                        activeBand == null -> "Waiting for tower"
+                        activeBand == null -> "Waiting for signal"
                         activeBand.frequencyMhz > 0 -> "${activeBand.frequencyMhz} MHz"
                         else -> "Connected"
                     },
                     color = WaveColors.TextSecondary,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium
+                    fontSize = 13.sp
                 )
             }
 
@@ -882,41 +952,37 @@ private fun HeroSignalCard(
             )
         }
 
-        // Clean RF Wave tinted softly with active lock/carrier accent
+        // Classic Dark-Blue RF Wave Strip
         LiveRfWaveStrip(
             isActive = isActive,
             isScanning = isScanning,
-            signalBars = signalBars,
-            accentColor = if (isActive) WaveColors.EmeraldBright else carrierBrand
+            signalBars = signalBars
         )
 
-        // 3 High-Contrast Metric Tiles
+        // 3 Classic Metric Tiles
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             CleanMetricTile(
                 icon = Icons.Rounded.SignalCellularAlt,
-                iconTint = WaveColors.TextSecondary,
+                iconTint = WaveColors.AccentBlue,
                 label = "Signal",
                 value = serving?.let { "${it.rsrpDbm} dBm" } ?: "--",
-                valueColor = WaveColors.TextPrimary,
                 modifier = Modifier.weight(1f)
             )
             CleanMetricTile(
                 icon = Icons.Rounded.AutoAwesome,
-                iconTint = qualityColor,
+                iconTint = WaveColors.AccentBlue,
                 label = "Quality",
                 value = bestRanked?.qualityLabel ?: "--",
-                valueColor = qualityColor,
                 modifier = Modifier.weight(1f)
             )
             CleanMetricTile(
                 icon = Icons.Rounded.Bolt,
-                iconTint = pingColor,
+                iconTint = WaveColors.AccentBlue,
                 label = "Ping",
                 value = snap.livePingMs?.let { "$it ms" } ?: if (state.isPinging) "..." else "--",
-                valueColor = pingColor,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -926,12 +992,8 @@ private fun HeroSignalCard(
             modifier = Modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(14.dp))
-                .background(if (state.guardian.isRunning) WaveColors.SurfaceEmeraldTint else WaveColors.InnerTileSurface)
-                .border(
-                    width = 1.dp,
-                    color = if (state.guardian.isRunning) WaveColors.Emerald.copy(alpha = 0.55f) else WaveColors.InnerTileBorder,
-                    shape = RoundedCornerShape(14.dp)
-                )
+                .background(WaveColors.InnerTileSurface)
+                .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(14.dp))
                 .padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
@@ -940,7 +1002,7 @@ private fun HeroSignalCard(
                 Text(
                     text = "Auto Band Lock",
                     color = WaveColors.TextPrimary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
                 )
                 Text(
@@ -949,7 +1011,7 @@ private fun HeroSignalCard(
                     } else {
                         "Keeps best signal automatically"
                     },
-                    color = if (state.guardian.isRunning) WaveColors.EmeraldBright else WaveColors.TextSecondary,
+                    color = WaveColors.TextSecondary,
                     fontSize = 12.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
@@ -961,7 +1023,7 @@ private fun HeroSignalCard(
                 onCheckedChange = onToggleAutoLock,
                 colors = SwitchDefaults.colors(
                     checkedThumbColor = Color.White,
-                    checkedTrackColor = WaveColors.Emerald,
+                    checkedTrackColor = WaveColors.PrimaryBlue,
                     uncheckedThumbColor = WaveColors.TextSecondary,
                     uncheckedTrackColor = WaveColors.CardSurfaceElevated,
                     uncheckedBorderColor = WaveColors.CardBorder
@@ -981,15 +1043,15 @@ private fun HeroSignalCard(
                     .fillMaxWidth()
                     .height(42.dp),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, WaveColors.BorderActive),
+                border = BorderStroke(1.dp, Color(0xFF1E3354)),
                 colors = ButtonDefaults.outlinedButtonColors(
-                    containerColor = WaveColors.CardSurfaceElevated,
-                    contentColor = WaveColors.TextPrimary
+                    containerColor = Color(0xFF0A1324),
+                    contentColor = Color(0xFFCBD5E1)
                 )
             ) {
                 Icon(Icons.Rounded.LockOpen, contentDescription = null, modifier = Modifier.size(15.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Reset to Default", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text("Reset to Default", fontWeight = FontWeight.Medium, fontSize = 13.sp)
             }
         }
     }
@@ -1001,14 +1063,13 @@ private fun CleanMetricTile(
     iconTint: Color,
     label: String,
     value: String,
-    valueColor: Color,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(13.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(WaveColors.InnerTileSurface)
-            .border(1.dp, WaveColors.InnerTileBorder, RoundedCornerShape(13.dp))
+            .border(1.dp, WaveColors.InnerTileBorder, RoundedCornerShape(12.dp))
             .padding(vertical = 10.dp, horizontal = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
@@ -1030,9 +1091,9 @@ private fun CleanMetricTile(
         Spacer(Modifier.height(4.dp))
         Text(
             text = value,
-            color = valueColor,
+            color = WaveColors.TextPrimary,
             fontSize = 13.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             maxLines = 1
         )
     }
@@ -1046,9 +1107,9 @@ private fun AutoPilotPromptRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(WaveColors.CardSurface)
-            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, WaveColors.PrimaryBlue.copy(alpha = 0.4f), RoundedCornerShape(14.dp))
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -1057,26 +1118,18 @@ private fun AutoPilotPromptRow(
             modifier = Modifier.weight(1f),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(34.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(WaveColors.CardSurfaceElevated),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Shield,
-                    contentDescription = null,
-                    tint = WaveColors.AmberWarn,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+            Icon(
+                imageVector = Icons.Rounded.Shield,
+                contentDescription = null,
+                tint = WaveColors.AccentBlue,
+                modifier = Modifier.size(18.dp)
+            )
             Spacer(Modifier.width(10.dp))
             Column {
                 Text(
                     text = if (needsPermission) "Allow Auto-Pilot" else "Auto-Pilot Off",
                     color = WaveColors.TextPrimary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp
                 )
                 Text(
@@ -1089,17 +1142,18 @@ private fun AutoPilotPromptRow(
             }
         }
         Spacer(Modifier.width(10.dp))
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(WaveColors.PrimaryAction)
-                .clickable(onClick = onActionClick)
-                .padding(horizontal = 14.dp, vertical = 8.dp)
+        Button(
+            onClick = onActionClick,
+            shape = RoundedCornerShape(10.dp),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = WaveColors.PrimaryBlue,
+                contentColor = Color.White
+            )
         ) {
             Text(
                 text = if (needsPermission) "Allow" else "Setup",
-                color = WaveColors.OnPrimaryAction,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = 12.sp
             )
         }
@@ -1118,7 +1172,7 @@ private fun ModeSegmentedBar(
             .background(WaveColors.CardSurface)
             .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(14.dp))
             .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(5.dp)
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         ModeSegmentItem(
             title = "Auto Mode",
@@ -1143,9 +1197,9 @@ private fun ModeSegmentItem(
     onClick: () -> Unit
 ) {
     val bg by animateColorAsState(
-        targetValue = if (selected) WaveColors.PrimaryAction else Color.Transparent,
-        animationSpec = tween(180),
-        label = "seg_bg"
+        targetValue = if (selected) WaveColors.PrimaryBlue else Color.Transparent,
+        animationSpec = tween(220),
+        label = "mode_bg"
     )
     Box(
         modifier = modifier
@@ -1157,8 +1211,8 @@ private fun ModeSegmentItem(
     ) {
         Text(
             text = title,
-            color = if (selected) WaveColors.OnPrimaryAction else WaveColors.TextSecondary,
-            fontWeight = FontWeight.Bold,
+            color = if (selected) Color.White else WaveColors.TextSecondary,
+            fontWeight = FontWeight.SemiBold,
             fontSize = 13.sp,
             maxLines = 1
         )
@@ -1175,9 +1229,9 @@ private fun AutoModeCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(WaveColors.CardSurface)
-            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(20.dp))
+            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(18.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -1185,14 +1239,14 @@ private fun AutoModeCard(
             Icon(
                 imageVector = Icons.Rounded.NetworkCheck,
                 contentDescription = null,
-                tint = WaveColors.TextSecondary,
+                tint = WaveColors.AccentBlue,
                 modifier = Modifier.size(17.dp)
             )
             Spacer(Modifier.width(7.dp))
             Text(
                 text = "Network Mode",
                 color = WaveColors.TextPrimary,
-                fontWeight = FontWeight.Bold,
+                fontWeight = FontWeight.SemiBold,
                 fontSize = 14.sp
             )
         }
@@ -1204,13 +1258,13 @@ private fun AutoModeCard(
             for (preset in NetworkModePreset.values()) {
                 val active = selectedPreset == preset
                 val bg by animateColorAsState(
-                    targetValue = if (active) WaveColors.SurfaceSelected else WaveColors.InnerTileSurface,
-                    animationSpec = tween(180),
+                    targetValue = if (active) WaveColors.SurfaceSelectedBlue else WaveColors.CardSurfaceElevated,
+                    animationSpec = tween(200),
                     label = "preset_bg"
                 )
                 val border by animateColorAsState(
-                    targetValue = if (active) WaveColors.PrimaryAction else WaveColors.InnerTileBorder,
-                    animationSpec = tween(180),
+                    targetValue = if (active) WaveColors.BorderSelectedBlue else WaveColors.CardBorder,
+                    animationSpec = tween(200),
                     label = "preset_border"
                 )
                 Box(
@@ -1218,15 +1272,15 @@ private fun AutoModeCard(
                         .weight(1f)
                         .clip(RoundedCornerShape(11.dp))
                         .background(bg)
-                        .border(if (active) 1.3.dp else 1.dp, border, RoundedCornerShape(11.dp))
+                        .border(1.dp, border, RoundedCornerShape(11.dp))
                         .clickable { onSelectPreset(preset) }
-                        .padding(vertical = 11.dp, horizontal = 6.dp),
+                        .padding(vertical = 10.dp, horizontal = 6.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = preset.label,
                         color = if (active) WaveColors.TextPrimary else WaveColors.TextSecondary,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 12.sp,
                         maxLines = 1
                     )
@@ -1240,42 +1294,36 @@ private fun AutoModeCard(
             fontSize = 12.sp
         )
 
-        // VoLTE Call-Safety Guard Row
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(if (isVoLteRegistered) WaveColors.SurfaceEmeraldTint else WaveColors.SurfaceAmberTint)
-                .border(
-                    width = 1.dp,
-                    color = if (isVoLteRegistered) WaveColors.Emerald.copy(alpha = 0.4f) else WaveColors.AmberWarn.copy(alpha = 0.4f),
-                    shape = RoundedCornerShape(12.dp)
-                )
+                .clip(RoundedCornerShape(10.dp))
+                .background(WaveColors.InnerTileSurface)
+                .border(1.dp, WaveColors.InnerTileBorder, RoundedCornerShape(10.dp))
                 .clickable(onClick = onOpenVoLteGuide)
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = 12.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(7.dp)
+                        .size(6.dp)
                         .clip(CircleShape)
-                        .background(if (isVoLteRegistered) WaveColors.EmeraldBright else WaveColors.AmberWarn)
+                        .background(if (isVoLteRegistered) WaveColors.StatusDotGreen else WaveColors.AmberWarn)
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = if (isVoLteRegistered) "VoLTE Calls: Ready" else "VoLTE Calls: Check before 4G Only",
-                    color = WaveColors.TextPrimary,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium
+                    color = WaveColors.TextSecondary,
+                    fontSize = 12.sp
                 )
             }
             Text(
                 text = "Guide",
-                color = if (isVoLteRegistered) WaveColors.EmeraldBright else WaveColors.AmberWarn,
+                color = WaveColors.AccentBlue,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
         }
     }
@@ -1298,9 +1346,9 @@ private fun ManualLockCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(RoundedCornerShape(18.dp))
             .background(WaveColors.CardSurface)
-            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(20.dp))
+            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(18.dp))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -1313,11 +1361,11 @@ private fun ManualLockCard(
                 Text(
                     text = "Select Bands",
                     color = WaveColors.TextPrimary,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
                 )
                 Text(
-                    text = "Pick 1 band, or 2 for 4G+",
+                    text = "1 band, or 2 for 4G+",
                     color = WaveColors.TextMuted,
                     fontSize = 11.sp
                 )
@@ -1325,15 +1373,15 @@ private fun ManualLockCard(
             Row(
                 modifier = Modifier
                     .clip(RoundedCornerShape(9.dp))
-                    .background(WaveColors.CardSurfaceElevated)
-                    .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(9.dp))
+                    .background(WaveColors.SurfaceSelectedBlue)
+                    .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(9.dp))
                     .clickable(onClick = onOpenRadioMenu)
                     .padding(horizontal = 9.dp, vertical = 5.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(Icons.Rounded.Tune, null, tint = WaveColors.TextPrimary, modifier = Modifier.size(13.dp))
+                Icon(Icons.Rounded.Tune, null, tint = WaveColors.AccentBlue, modifier = Modifier.size(13.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Radio Menu", color = WaveColors.TextPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("Radio Menu", color = WaveColors.AccentBlue, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -1354,7 +1402,7 @@ private fun ManualLockCard(
             Text(
                 text = "5G Bands",
                 color = WaveColors.TextSecondary,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 fontSize = 12.sp
             )
             FlowRow(
@@ -1375,19 +1423,19 @@ private fun ManualLockCard(
             Text(
                 text = "Quick 4G+",
                 color = WaveColors.TextSecondary,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Medium,
                 fontSize = 12.sp
             )
-            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (combo in carrier.recommendedCombos) {
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(WaveColors.InnerTileSurface)
-                            .border(1.dp, WaveColors.InnerTileBorder, RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(11.dp))
+                            .background(WaveColors.CardSurfaceElevated)
+                            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(11.dp))
                             .clickable { onApplyCombo(combo.lteBands, combo.nrBands) }
-                            .padding(horizontal = 13.dp, vertical = 10.dp),
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
@@ -1395,7 +1443,7 @@ private fun ManualLockCard(
                             Text(
                                 text = combo.label,
                                 color = WaveColors.TextPrimary,
-                                fontWeight = FontWeight.Bold,
+                                fontWeight = FontWeight.SemiBold,
                                 fontSize = 13.sp
                             )
                             Spacer(Modifier.width(8.dp))
@@ -1408,7 +1456,7 @@ private fun ManualLockCard(
                         Icon(
                             imageVector = Icons.Rounded.Lock,
                             contentDescription = null,
-                            tint = WaveColors.EmeraldBright,
+                            tint = WaveColors.AccentBlue,
                             modifier = Modifier.size(15.dp)
                         )
                     }
@@ -1428,15 +1476,15 @@ private fun ManualLockCard(
                     .height(44.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = WaveColors.PrimaryAction,
-                    contentColor = WaveColors.OnPrimaryAction
+                    containerColor = WaveColors.PrimaryBlue,
+                    contentColor = Color.White
                 )
             ) {
                 Icon(Icons.Rounded.Lock, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = if (isApplying) "Locking..." else "Lock Band",
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 13.sp
                 )
             }
@@ -1444,10 +1492,10 @@ private fun ManualLockCard(
                 onClick = onUnlockAll,
                 modifier = Modifier.height(44.dp),
                 shape = RoundedCornerShape(12.dp),
-                border = BorderStroke(1.dp, WaveColors.BorderActive),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = WaveColors.TextPrimary)
+                border = BorderStroke(1.dp, Color(0xFF1E3354)),
+                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color(0xFFCBD5E1))
             ) {
-                Text("Reset", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text("Reset", fontSize = 13.sp, fontWeight = FontWeight.Medium)
             }
         }
     }
@@ -1456,33 +1504,33 @@ private fun ManualLockCard(
 @Composable
 private fun BandSelectChip(band: BandInfo, selected: Boolean, onClick: () -> Unit) {
     val bg by animateColorAsState(
-        targetValue = if (selected) WaveColors.SurfaceEmeraldTint else WaveColors.InnerTileSurface,
+        targetValue = if (selected) WaveColors.SurfaceSelectedBlue else WaveColors.CardSurfaceElevated,
         animationSpec = tween(180),
         label = "chip_bg"
     )
     val border by animateColorAsState(
-        targetValue = if (selected) WaveColors.EmeraldBright else WaveColors.InnerTileBorder,
+        targetValue = if (selected) WaveColors.BorderSelectedBlue else WaveColors.CardBorder,
         animationSpec = tween(180),
         label = "chip_border"
     )
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(11.dp))
             .background(bg)
-            .border(if (selected) 1.3.dp else 1.dp, border, RoundedCornerShape(12.dp))
+            .border(1.dp, border, RoundedCornerShape(11.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 9.dp),
+            .padding(horizontal = 13.dp, vertical = 9.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
             text = band.code,
-            color = WaveColors.TextPrimary,
+            color = if (selected) WaveColors.TextPrimary else WaveColors.TextPrimary.copy(alpha = 0.88f),
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp
         )
         Text(
             text = "${band.frequencyMhz} MHz",
-            color = if (selected) WaveColors.EmeraldBright else WaveColors.TextMuted,
+            color = if (selected) WaveColors.AccentBlue else WaveColors.TextMuted,
             fontSize = 10.sp
         )
     }
@@ -1499,12 +1547,12 @@ private fun DetectedBandRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(WaveColors.CardSurface)
             .border(
                 width = 1.dp,
-                color = if (showBestTag) WaveColors.Emerald.copy(alpha = 0.5f) else WaveColors.CardBorder,
-                shape = RoundedCornerShape(16.dp)
+                color = if (showBestTag) WaveColors.BorderSelectedBlue.copy(alpha = 0.45f) else WaveColors.CardBorder,
+                shape = RoundedCornerShape(14.dp)
             )
             .clickable(onClick = onQuickLock)
             .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -1517,16 +1565,15 @@ private fun DetectedBandRow(
         ) {
             Box(
                 modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(WaveColors.CardSurfaceElevated)
-                    .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(12.dp)),
+                    .size(40.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(0xFF10203D)),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = c.bandInfo.code,
-                    color = WaveColors.TextPrimary,
-                    fontWeight = FontWeight.ExtraBold,
+                    color = WaveColors.AccentBlue,
+                    fontWeight = FontWeight.Bold,
                     fontSize = 13.sp
                 )
             }
@@ -1536,7 +1583,7 @@ private fun DetectedBandRow(
                     Text(
                         text = "${c.bandInfo.frequencyMhz} MHz",
                         color = WaveColors.TextPrimary,
-                        fontWeight = FontWeight.Bold,
+                        fontWeight = FontWeight.SemiBold,
                         fontSize = 14.sp
                     )
                     if (showBestTag) {
@@ -1544,15 +1591,14 @@ private fun DetectedBandRow(
                         Box(
                             modifier = Modifier
                                 .clip(RoundedCornerShape(6.dp))
-                                .background(WaveColors.SurfaceEmeraldTint)
-                                .border(1.dp, WaveColors.Emerald.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
+                                .background(WaveColors.SurfaceSelectedBlue)
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
                             Text(
                                 text = "Best",
-                                color = WaveColors.EmeraldBright,
+                                color = WaveColors.AccentBlue,
                                 fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.SemiBold
                             )
                         }
                     }
@@ -1567,15 +1613,16 @@ private fun DetectedBandRow(
 
         Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .background(WaveColors.PrimaryAction)
-                .padding(horizontal = 14.dp, vertical = 7.dp)
+                .clip(RoundedCornerShape(9.dp))
+                .background(WaveColors.SurfaceSelectedBlue)
+                .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(9.dp))
+                .padding(horizontal = 12.dp, vertical = 6.dp)
         ) {
             Text(
                 text = "Lock",
-                color = WaveColors.OnPrimaryAction,
+                color = WaveColors.AccentBlue,
                 fontSize = 12.sp,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.SemiBold
             )
         }
     }
@@ -1586,9 +1633,9 @@ private fun AboutFooterCard(onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(WaveColors.CardSurface)
-            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(16.dp))
+            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(14.dp))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -1599,14 +1646,14 @@ private fun AboutFooterCard(onClick: () -> Unit) {
                 modifier = Modifier
                     .size(34.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(WaveColors.CardSurfaceElevated),
+                    .background(WaveColors.SurfaceSelectedBlue),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.Info,
+                    imageVector = Icons.Rounded.SimCard,
                     contentDescription = null,
-                    tint = WaveColors.TextPrimary,
-                    modifier = Modifier.size(18.dp)
+                    tint = WaveColors.AccentBlue,
+                    modifier = Modifier.size(17.dp)
                 )
             }
             Spacer(Modifier.width(10.dp))
@@ -1627,7 +1674,7 @@ private fun AboutFooterCard(onClick: () -> Unit) {
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = "Open About",
-            tint = WaveColors.TextSecondary,
+            tint = WaveColors.AccentBlue,
             modifier = Modifier.size(20.dp)
         )
     }

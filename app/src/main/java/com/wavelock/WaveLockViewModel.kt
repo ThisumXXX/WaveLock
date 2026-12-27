@@ -2,6 +2,7 @@ package com.wavelock
 
 import android.app.Application
 import android.content.Context
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.wavelock.control.BandLockController
@@ -107,6 +108,7 @@ class WaveLockViewModel(application: Application) : AndroidViewModel(application
     private var pollJob: Job? = null
     private var downloadJob: Job? = null
     private var downloadedApkFile: File? = null
+    private var lastUpdateCheckElapsedMs: Long = 0L
 
     init {
         bandController.registerShizukuListeners()
@@ -138,8 +140,16 @@ class WaveLockViewModel(application: Application) : AndroidViewModel(application
         checkForGitHubUpdate(userInitiated = false)
     }
 
+    fun checkForUpdatesIfDue() {
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastUpdateCheckElapsedMs >= 60_000L) {
+            checkForGitHubUpdate(userInitiated = false)
+        }
+    }
+
     fun checkForGitHubUpdate(userInitiated: Boolean = true, autoOpenSheetIfFound: Boolean = false) {
         if (_uiState.value.isCheckingUpdate) return
+        lastUpdateCheckElapsedMs = SystemClock.elapsedRealtime()
         viewModelScope.launch {
             _uiState.update {
                 it.copy(
@@ -150,7 +160,7 @@ class WaveLockViewModel(application: Application) : AndroidViewModel(application
             val upd = WaveLockUpdateChecker.checkForUpdate()
             if (upd != null) {
                 val lastTag = WaveLockPrefs.getLastNotifiedUpdateTag(appCtx)
-                if (!userInitiated && lastTag != upd.tagName) {
+                if (lastTag != upd.tagName) {
                     WaveLockPrefs.setLastNotifiedUpdateTag(appCtx, upd.tagName)
                     WaveLockUpdateNotifier.notifyUpdateAvailable(appCtx, upd)
                 }
@@ -300,7 +310,7 @@ class WaveLockViewModel(application: Application) : AndroidViewModel(application
                 it.copy(
                     isTestingSpeed = true,
                     speedTestPhase = SpeedTestPhase.PINGING,
-                    speedProgress = 0.05f,
+                    speedProgress = 0.04f,
                     liveSpeedMbps = 0.0,
                     liveTestPingMs = null,
                     liveTestJitterMs = null,
@@ -409,12 +419,49 @@ class WaveLockViewModel(application: Application) : AndroidViewModel(application
     }
 
     fun selectSim(subId: Int) {
-        val slot = _uiState.value.snapshot.sims.firstOrNull { it.subId == subId }?.slotIndex ?: 0
+        val targetSim = _uiState.value.snapshot.sims.firstOrNull { it.subId == subId }
+        val slot = targetSim?.slotIndex ?: 0
         WaveLockPrefs.setSelectedSim(appCtx, subId, slot)
         WaveLockPrefs.setManualLteBands(appCtx, emptySet())
         WaveLockPrefs.setManualNrBands(appCtx, emptySet())
         _uiState.update { it.copy(selectedSubId = subId, manualLteBands = emptySet(), manualNrBands = emptySet()) }
-        refreshNow(includePing = true)
+
+        // If user switched to a SIM that isn't currently the mobile data SIM, try auto-switch via Shizuku
+        if (targetSim != null && !targetSim.isDefaultData && _uiState.value.snapshot.sims.size > 1) {
+            viewModelScope.launch {
+                val switched = bandController.tryAutoSwitchDataSimSilently(subId)
+                if (switched) {
+                    _uiState.update {
+                        it.copy(statusBanner = "Switched Mobile Data to SIM ${slot + 1} · ${targetSim.carrierName}")
+                    }
+                    delay(800L)
+                }
+                refreshNow(includePing = true)
+            }
+        } else {
+            refreshNow(includePing = true)
+        }
+    }
+
+    fun switchDataSimToSelected() {
+        val activeSim = _uiState.value.snapshot.activeSim ?: return
+        val subId = _uiState.value.selectedSubId ?: activeSim.subId
+        viewModelScope.launch {
+            val res = bandController.switchDefaultDataSim(subId)
+            _uiState.update {
+                it.copy(
+                    statusBanner = if (res.usedPrivilegedBackend && res.success) {
+                        "Switched Mobile Data to SIM ${activeSim.slotIndex + 1} · ${activeSim.carrierName}"
+                    } else {
+                        res.message
+                    }
+                )
+            }
+            if (res.usedPrivilegedBackend && res.success) {
+                delay(800L)
+                refreshNow(includePing = true)
+            }
+        }
     }
 
     fun selectNetworkPreset(preset: NetworkModePreset) {

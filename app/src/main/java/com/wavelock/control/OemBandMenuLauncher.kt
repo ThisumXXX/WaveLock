@@ -164,6 +164,42 @@ object OemBandMenuLauncher {
         }
     }
 
+    fun openSimManagerSettings(context: Context): Boolean {
+        val simActivities = listOf(
+            ComponentName("com.samsung.android.app.telephonyui", "com.samsung.android.app.telephonyui.netsettings.ui.simcardmanager.SimCardMgrActivity"),
+            ComponentName("com.sec.android.app.simsettingmgr", "com.sec.android.app.simsettingmgr.NetworkManagement"),
+            ComponentName("com.android.settings", "com.android.settings.Settings\$SimSettingsActivity"),
+            ComponentName("com.android.settings", "com.android.settings.sim.SimSettings")
+        )
+        for (cn in simActivities) {
+            val ok = runCatching {
+                context.startActivity(
+                    Intent(Intent.ACTION_MAIN).apply {
+                        component = cn
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
+                )
+                true
+            }.getOrDefault(false)
+            if (ok) return true
+        }
+        val actions = listOf(
+            "android.settings.SIM_SETTINGS",
+            "com.samsung.settings.SIMCARD_MGT",
+            Settings.ACTION_DATA_ROAMING_SETTINGS,
+            Settings.ACTION_NETWORK_OPERATOR_SETTINGS,
+            Settings.ACTION_WIRELESS_SETTINGS
+        )
+        for (act in actions) {
+            val ok = runCatching {
+                context.startActivity(Intent(act).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                true
+            }.getOrDefault(false)
+            if (ok) return true
+        }
+        return false
+    }
+
     fun openDeveloperOptions(context: Context) {
         runCatching {
             context.startActivity(

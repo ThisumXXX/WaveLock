@@ -41,6 +41,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -80,13 +81,16 @@ fun AboutSheet(
                 .padding(bottom = 30.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // App Identity Hero Banner
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(20.dp))
-                    .background(WaveColors.CardSurfaceElevated)
-                    .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(20.dp))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(Color(0xFF0E1D3A), Color(0xFF071022))
+                        )
+                    )
+                    .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(20.dp))
                     .padding(vertical = 20.dp, horizontal = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -94,14 +98,14 @@ fun AboutSheet(
                     modifier = Modifier
                         .size(60.dp)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(WaveColors.PureBlack)
-                        .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(16.dp)),
+                        .background(Color(0xFF050B18))
+                        .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(16.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     RisingWLogoMark(
                         modifier = Modifier.size(38.dp),
                         progress = 1f,
-                        keyholeColor = WaveColors.PureBlack
+                        keyholeColor = Color(0xFF050B18)
                     )
                 }
                 Spacer(Modifier.height(12.dp))
@@ -115,8 +119,8 @@ fun AboutSheet(
                 Row(
                     modifier = Modifier
                         .clip(RoundedCornerShape(999.dp))
-                        .background(WaveColors.SurfaceEmeraldTint)
-                        .border(1.dp, WaveColors.Emerald.copy(alpha = 0.4f), RoundedCornerShape(999.dp))
+                        .background(WaveColors.SurfaceSelectedBlue)
+                        .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(999.dp))
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -124,12 +128,12 @@ fun AboutSheet(
                         modifier = Modifier
                             .size(6.dp)
                             .clip(CircleShape)
-                            .background(WaveColors.EmeraldBright)
+                            .background(WaveColors.StatusDotGreen)
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = "v${BuildConfig.VERSION_NAME} · 100% Free Edition",
-                        color = WaveColors.EmeraldBright,
+                        color = WaveColors.AccentBlue,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -142,7 +146,6 @@ fun AboutSheet(
                 )
             }
 
-            // Developer & Contact Card
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -157,14 +160,14 @@ fun AboutSheet(
                         modifier = Modifier
                             .size(42.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(WaveColors.PureBlack)
-                            .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(12.dp)),
+                            .background(WaveColors.SurfaceSelectedBlue)
+                            .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(12.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Person,
                             contentDescription = null,
-                            tint = WaveColors.TextPrimary,
+                            tint = WaveColors.AccentBlue,
                             modifier = Modifier.size(21.dp)
                         )
                     }
@@ -202,7 +205,7 @@ fun AboutSheet(
                         )
                         Text(
                             text = WaveLockUpdateChecker.DEVELOPER_CONTACT,
-                            color = WaveColors.EmeraldBright,
+                            color = WaveColors.AccentBlue,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             letterSpacing = 0.5.sp
@@ -216,21 +219,21 @@ fun AboutSheet(
                         ContactActionChip(
                             icon = Icons.Rounded.Call,
                             label = "Call",
-                            tint = WaveColors.EmeraldBright,
+                            tint = WaveColors.AccentBlue,
                             modifier = Modifier.weight(1f),
                             onClick = { WaveLockUpdateChecker.dialDeveloper(ctx) }
                         )
                         ContactActionChip(
                             icon = Icons.AutoMirrored.Rounded.Chat,
                             label = "WhatsApp",
-                            tint = WaveColors.TealAccent,
+                            tint = WaveColors.AccentBlue,
                             modifier = Modifier.weight(1f),
                             onClick = { WaveLockUpdateChecker.openWhatsApp(ctx) }
                         )
                         ContactActionChip(
                             icon = Icons.Rounded.ContentCopy,
                             label = "Copy",
-                            tint = WaveColors.TextPrimary,
+                            tint = WaveColors.AccentBlue,
                             modifier = Modifier.weight(1f),
                             onClick = onCopyContact
                         )
@@ -238,7 +241,6 @@ fun AboutSheet(
                 }
             }
 
-            // Official GitHub & Live In-App Updates Card
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -252,7 +254,7 @@ fun AboutSheet(
                     Icon(
                         imageVector = Icons.Rounded.Code,
                         contentDescription = null,
-                        tint = WaveColors.TextSecondary,
+                        tint = WaveColors.AccentBlue,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(Modifier.width(8.dp))
@@ -284,7 +286,7 @@ fun AboutSheet(
                         Icon(
                             imageVector = if (availableUpdate != null) Icons.Rounded.SystemUpdate else Icons.Rounded.CheckCircle,
                             contentDescription = null,
-                            tint = WaveColors.EmeraldBright,
+                            tint = if (availableUpdate != null) WaveColors.AccentBlue else WaveColors.StatusDotGreen,
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(Modifier.width(8.dp))
@@ -306,18 +308,18 @@ fun AboutSheet(
                         .height(44.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = WaveColors.PrimaryAction,
-                        contentColor = WaveColors.OnPrimaryAction
+                        containerColor = WaveColors.PrimaryBlue,
+                        contentColor = Color.White
                     )
                 ) {
                     if (isCheckingUpdate) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(16.dp),
                             strokeWidth = 2.dp,
-                            color = WaveColors.OnPrimaryAction
+                            color = Color.White
                         )
                         Spacer(Modifier.width(8.dp))
-                        Text("Checking GitHub...", fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("Checking GitHub...", fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     } else {
                         Icon(Icons.Rounded.SystemUpdate, null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(8.dp))
@@ -328,7 +330,7 @@ fun AboutSheet(
                                 "Check for In-App Updates"
                             },
                             fontSize = 13.sp,
-                            fontWeight = FontWeight.Bold
+                            fontWeight = FontWeight.SemiBold
                         )
                     }
                 }
@@ -343,7 +345,7 @@ fun AboutSheet(
                         },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
-                        border = BorderStroke(1.dp, WaveColors.BorderActive),
+                        border = BorderStroke(1.dp, Color(0xFF1E3354)),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = WaveColors.TextPrimary)
                     ) {
                         Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(14.dp))
@@ -354,7 +356,7 @@ fun AboutSheet(
                         onClick = { WaveLockUpdateChecker.shareApp(ctx) },
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(11.dp),
-                        border = BorderStroke(1.dp, WaveColors.BorderActive),
+                        border = BorderStroke(1.dp, Color(0xFF1E3354)),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = WaveColors.TextPrimary)
                     ) {
                         Icon(Icons.Rounded.Share, null, modifier = Modifier.size(14.dp))
@@ -378,7 +380,7 @@ private fun ContactActionChip(
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(11.dp))
-            .background(WaveColors.PureBlack)
+            .background(WaveColors.InnerTileSurface)
             .border(1.dp, WaveColors.CardBorder, RoundedCornerShape(11.dp))
             .clickable(onClick = onClick)
             .padding(vertical = 10.dp, horizontal = 8.dp),

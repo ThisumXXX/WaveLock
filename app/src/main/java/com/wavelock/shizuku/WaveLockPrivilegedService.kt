@@ -288,6 +288,40 @@ class WaveLockPrivilegedService : IWaveLockPrivilegedService.Stub() {
         return "UNAVAILABLE:No OEM band activity accepted privileged launch on this firmware"
     }
 
+    @SuppressLint("PrivateApi", "DiscouragedPrivateApi")
+    override fun setDefaultDataSubId(subId: Int): String {
+        if (subId <= 0) return "ERROR:Invalid subscription ID"
+        ensurePermanentHardening()
+
+        // 1. Try Android ISub binder directly (works on Android 8-16 where shell holds permission)
+        val iSubResult = runCatching {
+            val smClass = Class.forName("android.os.ServiceManager")
+            val getService = smClass.getMethod("getService", String::class.java)
+            val binder = getService.invoke(null, "isub") as? IBinder ?: return@runCatching null
+            val stubClass = Class.forName("com.android.internal.telephony.ISub\$Stub")
+            val asInterface = stubClass.getMethod("asInterface", IBinder::class.java)
+            val iSub = asInterface.invoke(null, binder) ?: return@runCatching null
+            val method = iSub.javaClass.methods.firstOrNull {
+                it.name == "setDefaultDataSubId" && it.parameterTypes.size == 1 &&
+                    it.parameterTypes[0] == Int::class.javaPrimitiveType
+            } ?: return@runCatching null
+            method.invoke(iSub, subId)
+            "OK:ISUB:$subId"
+        }.getOrNull()
+        if (iSubResult != null) return iSubResult
+
+        // 2. Fallback: update global multi_sim_data_call setting via UID 2000 shell
+        val settingsOk = runCatching {
+            val p = Runtime.getRuntime().exec(
+                arrayOf("settings", "put", "global", "multi_sim_data_call", subId.toString())
+            )
+            p.waitFor() == 0
+        }.getOrDefault(false)
+        if (settingsOk) return "PARTIAL:SETTINGS:$subId"
+
+        return "UNAVAILABLE:OS requires interactive SIM Manager confirmation"
+    }
+
     private fun backupOriginalNetworkTypes(iTelephony: Any, subId: Int) {
         if (originalAllowedTypes.containsKey(subId)) return
         runCatching {

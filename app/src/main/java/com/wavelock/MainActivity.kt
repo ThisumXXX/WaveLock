@@ -2,6 +2,7 @@ package com.wavelock
 
 import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -10,6 +11,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.core.content.ContextCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
 import com.wavelock.radio.SriLankaCarrierId
@@ -32,14 +34,20 @@ class MainActivity : ComponentActivity() {
         viewModel.refreshNow(includePing = true)
     }
 
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) {
+        // Notification channel stays ready for instant GitHub update alerts
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
 
         @Suppress("DEPRECATION")
         run {
-            window.statusBarColor = 0xFF09090B.toInt()
-            window.navigationBarColor = 0xFF09090B.toInt()
+            window.statusBarColor = 0xFF020409.toInt()
+            window.navigationBarColor = 0xFF020409.toInt()
         }
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
@@ -47,6 +55,7 @@ class MainActivity : ComponentActivity() {
         }
 
         handleUpdateIntent(intent)
+        requestNotificationPermissionIfNeeded()
 
         setContent {
             WaveLockTheme {
@@ -56,6 +65,7 @@ class MainActivity : ComponentActivity() {
                     state = state,
                     onRequestPermissions = { requestRadioPermissions() },
                     onSelectSim = { viewModel.selectSim(it) },
+                    onSwitchDataSim = { viewModel.switchDataSimToSelected() },
                     onToggleAutoLock = { enable ->
                         if (enable && !state.snapshot.hasPermissions) {
                             requestRadioPermissions()
@@ -154,12 +164,25 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         viewModel.refreshNow(includePing = false)
+        viewModel.checkForUpdatesIfDue()
         viewModel.resumePendingApkInstallIfAllowed()
     }
 
     private fun handleUpdateIntent(intent: Intent?) {
         if (intent?.getBooleanExtra(WaveLockUpdateNotifier.EXTRA_OPEN_UPDATE, false) == true) {
             viewModel.openUpdateInstallerFromNotification()
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
         }
     }
 

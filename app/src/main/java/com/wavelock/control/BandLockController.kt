@@ -389,6 +389,43 @@ class BandLockController(private val context: Context) {
         )
     }
 
+    suspend fun tryAutoSwitchDataSimSilently(subId: Int): Boolean = withContext(Dispatchers.IO) {
+        if (subId <= 0) return@withContext false
+        refreshBackendStatus()
+        val svc = privilegedService
+        if (svc != null) {
+            val raw = runCatching { svc.setDefaultDataSubId(subId) }.getOrDefault("")
+            if (raw.startsWith("OK:")) return@withContext true
+        }
+        false
+    }
+
+    suspend fun switchDefaultDataSim(subId: Int): BandControlResult = withContext(Dispatchers.IO) {
+        if (subId <= 0) {
+            return@withContext BandControlResult(false, false, false, "Invalid SIM selection")
+        }
+        if (tryAutoSwitchDataSimSilently(subId)) {
+            return@withContext BandControlResult(
+                success = true,
+                usedPrivilegedBackend = true,
+                message = "Switched mobile data SIM"
+            )
+        }
+        val opened = withContext(Dispatchers.Main) {
+            OemBandMenuLauncher.openSimManagerSettings(context)
+        }
+        BandControlResult(
+            success = opened,
+            usedPrivilegedBackend = false,
+            openedOemScreen = opened,
+            message = if (opened) {
+                "Select this SIM for Mobile Data"
+            } else {
+                "Open Settings > SIM Manager to switch Mobile Data"
+            }
+        )
+    }
+
     private fun tryRootBandMenuOrRat(preset: NetworkModePreset): Boolean {
         val prefVal = when (preset) {
             NetworkModePreset.LTE_ONLY -> 11

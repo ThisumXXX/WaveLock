@@ -19,6 +19,8 @@ import com.wavelock.control.NetworkModePreset
 import com.wavelock.radio.BandInfo
 import com.wavelock.radio.CellularTelemetryRepository
 import com.wavelock.radio.RadioSnapshot
+import com.wavelock.update.WaveLockUpdateChecker
+import com.wavelock.update.WaveLockUpdateNotifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -93,6 +95,7 @@ class WaveLockGuardianService : Service() {
     private var activeSubId: Int = -1
     private var activeSlotIndex: Int = 0
     private var networkPreset: NetworkModePreset = NetworkModePreset.AUTO
+    private var lastBgUpdateCheckMs: Long = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -245,6 +248,22 @@ class WaveLockGuardianService : Service() {
                         "Waiting for cellular signal · Travel Watchdog ON"
                     }
                     updateNotification(title, detail)
+
+                    // Check GitHub Releases every 15 minutes while guardian runs so update notification fires immediately
+                    val nowClock = SystemClock.elapsedRealtime()
+                    if (nowClock - lastBgUpdateCheckMs >= 15L * 60L * 1000L) {
+                        lastBgUpdateCheckMs = nowClock
+                        runCatching {
+                            val upd = WaveLockUpdateChecker.checkForUpdate()
+                            if (upd != null) {
+                                val lastTag = WaveLockPrefs.getLastNotifiedUpdateTag(applicationContext)
+                                if (lastTag != upd.tagName) {
+                                    WaveLockPrefs.setLastNotifiedUpdateTag(applicationContext, upd.tagName)
+                                    WaveLockUpdateNotifier.notifyUpdateAvailable(applicationContext, upd)
+                                }
+                            }
+                        }
+                    }
                 }
                 delay(2500L)
             }

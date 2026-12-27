@@ -56,14 +56,13 @@ import kotlin.math.PI
 import kotlin.math.sin
 
 /**
- * Precision vector rendering of WaveLock's Rising Signal-Bar 'W' + Hidden Keyhole mark
- * tuned for the high-contrast neutral Carbon Graphite + Emerald/White aesthetic.
+ * Classic Pure Black + Deep Dark Blue Rising Signal-Bar 'W' + Hidden Keyhole emblem.
  */
 @Composable
 fun RisingWLogoMark(
     modifier: Modifier = Modifier,
     progress: Float = 1f,
-    keyholeColor: Color = Color(0xFF141418)
+    keyholeColor: Color = Color(0xFF060E20)
 ) {
     Canvas(modifier = modifier) {
         val w = size.width
@@ -92,7 +91,7 @@ fun RisingWLogoMark(
             drawPath(
                 path = path1,
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF52525B), Color(0xFF3F3F46)),
+                    colors = listOf(Color(0xFF234399), Color(0xFF162A63)),
                     startY = topY1,
                     endY = baseY
                 )
@@ -113,7 +112,7 @@ fun RisingWLogoMark(
             drawPath(
                 path = path2,
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF10B981), Color(0xFF059669)),
+                    colors = listOf(Color(0xFF2B67F6), Color(0xFF1D4ED8)),
                     startY = peakY,
                     endY = baseY
                 )
@@ -134,7 +133,7 @@ fun RisingWLogoMark(
             drawPath(
                 path = path3,
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color(0xFF34D399), Color(0xFF14B8A6)),
+                    colors = listOf(Color(0xFF5B9BFF), Color(0xFF3B82F6)),
                     startY = peakY,
                     endY = baseY
                 )
@@ -170,7 +169,7 @@ fun RisingWLogoMark(
             drawPath(
                 path = path4,
                 brush = Brush.verticalGradient(
-                    colors = listOf(Color.White, Color(0xFFE4E4E7)),
+                    colors = listOf(Color.White, Color(0xFFE2E8F0)),
                     startY = topY4,
                     endY = baseY
                 )
@@ -184,7 +183,7 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
     AnimatedVisibility(
         visible = visible,
         enter = fadeIn(animationSpec = tween(100)),
-        exit = fadeOut(animationSpec = tween(300, easing = FastOutSlowInEasing))
+        exit = fadeOut(animationSpec = tween(320, easing = FastOutSlowInEasing))
     ) {
         val reveal = remember { Animatable(0f) }
         val textAlpha = remember { Animatable(0f) }
@@ -192,13 +191,13 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
         LaunchedEffect(Unit) {
             reveal.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 680, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 720, easing = FastOutSlowInEasing)
             )
         }
         LaunchedEffect(Unit) {
             textAlpha.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 480, delayMillis = 220, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 520, delayMillis = 260, easing = FastOutSlowInEasing)
             )
         }
 
@@ -208,12 +207,13 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
                 .background(WaveColors.PureBlack),
             contentAlignment = Alignment.Center
         ) {
-            Canvas(modifier = Modifier.size(240.dp)) {
+            Canvas(modifier = Modifier.size(220.dp)) {
                 val r = (size.minDimension / 2f) * (0.65f + 0.35f * reveal.value)
                 drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(
-                            WaveColors.Emerald.copy(alpha = 0.22f * reveal.value),
+                            WaveColors.PrimaryBlue.copy(alpha = 0.24f * reveal.value),
+                            Color(0xFF0A162C).copy(alpha = 0.14f * reveal.value),
                             Color.Transparent
                         ),
                         center = center,
@@ -228,7 +228,7 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
                 verticalArrangement = Arrangement.Center
             ) {
                 RisingWLogoMark(
-                    modifier = Modifier.size(94.dp),
+                    modifier = Modifier.size(92.dp),
                     progress = reveal.value,
                     keyholeColor = WaveColors.PureBlack
                 )
@@ -236,22 +236,12 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
                 Text(
                     text = "WaveLock",
                     color = WaveColors.TextPrimary,
-                    fontSize = 22.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 0.3.sp,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    letterSpacing = 0.4.sp,
                     modifier = Modifier.graphicsLayer {
                         alpha = textAlpha.value
                         translationY = (1f - textAlpha.value) * 10f
-                    }
-                )
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    text = "4G · 5G Smart Signal Lock",
-                    color = WaveColors.EmeraldBright,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.graphicsLayer {
-                        alpha = textAlpha.value
                     }
                 )
             }
@@ -259,10 +249,6 @@ fun WaveLockLaunchIntroOverlay(visible: Boolean) {
     }
 }
 
-/**
- * High-contrast 4-column animated signal bar visualizer using clear Emerald / Teal / Amber
- * strength colors against clean charcoal tracks.
- */
 @Composable
 fun AnimatedSignalBarsMeter(
     bars: Int,
@@ -299,7 +285,7 @@ fun AnimatedSignalBarsMeter(
         targetValue = (2.0 * PI).toFloat(),
         animationSpec = infiniteRepeatable(
             animation = tween(
-                durationMillis = if (isScanning) 1100 else 2100,
+                durationMillis = if (isScanning) 1150 else 2200,
                 easing = LinearEasing
             ),
             repeatMode = RepeatMode.Restart
@@ -309,18 +295,19 @@ fun AnimatedSignalBarsMeter(
 
     val levels = listOf(level0, level1, level2, level3)
     val maxHeightFractions = listOf(0.36f, 0.56f, 0.78f, 1.0f)
-    val barColorPair = when {
-        isLocked || clampedBars >= 3 -> WaveColors.Emerald to WaveColors.EmeraldBright
-        clampedBars == 2 -> Color(0xFFD97706) to WaveColors.AmberWarn
-        else -> Color(0xFFE11D48) to WaveColors.AmberWarn
-    }
+    val barGradients = listOf(
+        Color(0xFF1E3A8A) to Color(0xFF2563EB),
+        Color(0xFF1D4ED8) to Color(0xFF3B82F6),
+        Color(0xFF2563EB) to Color(0xFF60A5FA),
+        Color(0xFF60A5FA) to Color(0xFFF8FAFC)
+    )
 
     Canvas(modifier = modifier.size(width = 50.dp, height = 38.dp)) {
         val barCount = 4
-        val gap = 4.5.dp.toPx()
+        val gap = 4.dp.toPx()
         val barW = (size.width - gap * (barCount - 1)) / barCount
         val corner = CornerRadius(barW * 0.45f, barW * 0.45f)
-        val trackColor = Color(0xFF272730)
+        val trackColor = Color(0xFF13223B)
 
         for (i in 0 until barCount) {
             val left = i * (barW + gap)
@@ -343,11 +330,11 @@ fun AnimatedSignalBarsMeter(
                     val breathe = if (isLocked) {
                         0.92f + 0.08f * sin(wavePhase)
                     } else {
-                        0.86f + 0.14f * normalizedWave
+                        0.84f + 0.16f * normalizedWave
                     }
                     (levels[i] * breathe).coerceIn(0f, 1f)
                 }
-                else -> 0.14f * normalizedWave
+                else -> 0.18f * normalizedWave
             }
 
             if (activeFill > 0.02f) {
@@ -355,13 +342,24 @@ fun AnimatedSignalBarsMeter(
                 val drawTop = size.height - drawH
                 val isRealActive = isScanning || levels[i] > 0.2f
                 val alpha = when {
-                    isScanning -> 0.58f + 0.42f * normalizedWave
-                    isRealActive -> 0.88f + 0.12f * normalizedWave
+                    isScanning -> 0.55f + 0.45f * normalizedWave
+                    isRealActive -> 0.85f + 0.15f * normalizedWave
                     else -> 0.22f
                 }
 
-                val bottomCol = (if (isScanning) WaveColors.TealAccent else barColorPair.first).copy(alpha = alpha)
-                val topCol = (if (isScanning) WaveColors.EmeraldBright else barColorPair.second).copy(alpha = alpha)
+                val isHighestActive = !isScanning && i == (clampedBars - 1) && clampedBars > 0
+                val bottomCol = barGradients[i].first.copy(alpha = alpha)
+                val topCol = (if (isHighestActive) Color(0xFFF8FAFC) else barGradients[i].second)
+                    .copy(alpha = alpha)
+
+                if (isRealActive) {
+                    drawRoundRect(
+                        color = WaveColors.AccentBlue.copy(alpha = 0.14f * alpha),
+                        topLeft = Offset(left - 1.dp.toPx(), drawTop - 1.dp.toPx()),
+                        size = Size(barW + 2.dp.toPx(), drawH + 2.dp.toPx()),
+                        cornerRadius = corner
+                    )
+                }
 
                 drawRoundRect(
                     brush = Brush.verticalGradient(
@@ -385,22 +383,22 @@ fun AnimatedLockOrb(
     modifier: Modifier = Modifier
 ) {
     val bgColor by animateColorAsState(
-        targetValue = if (isActive) WaveColors.SurfaceEmeraldTint else WaveColors.CardSurfaceElevated,
+        targetValue = if (isActive) WaveColors.SurfaceSelectedBlue else WaveColors.CardSurfaceElevated,
         animationSpec = tween(260),
         label = "orb_bg"
     )
     val borderColor by animateColorAsState(
-        targetValue = if (isActive) WaveColors.EmeraldBright else WaveColors.CardBorder,
+        targetValue = if (isActive) WaveColors.BorderSelectedBlue else WaveColors.CardBorder,
         animationSpec = tween(260),
         label = "orb_border"
     )
     val iconTint by animateColorAsState(
-        targetValue = if (isActive) WaveColors.EmeraldBright else WaveColors.TextSecondary,
+        targetValue = if (isActive) WaveColors.AccentBlue else WaveColors.TextMuted,
         animationSpec = tween(260),
         label = "orb_tint"
     )
     val scale by animateFloatAsState(
-        targetValue = if (isActive) 1.02f else 0.96f,
+        targetValue = if (isActive) 1.0f else 0.96f,
         animationSpec = spring(dampingRatio = 0.58f, stiffness = Spring.StiffnessMedium),
         label = "orb_scale"
     )
@@ -410,7 +408,7 @@ fun AnimatedLockOrb(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = if (isScanning) 1350 else 2300, easing = LinearEasing),
+            animation = tween(durationMillis = if (isScanning) 1400 else 2400, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "ring_progress"
@@ -423,15 +421,15 @@ fun AnimatedLockOrb(
         if (isActive || isScanning) {
             Canvas(modifier = Modifier.fillMaxSize()) {
                 val baseR = size.minDimension * 0.42f
-                val maxExpand = size.minDimension * 0.15f
+                val maxExpand = size.minDimension * 0.14f
                 for (ring in 0..1) {
                     val p = (ringProgress + ring * 0.5f) % 1f
-                    val alpha = (1f - p) * 0.42f
+                    val alpha = (1f - p) * 0.34f
                     val radius = baseR + maxExpand * p
                     drawCircle(
-                        color = WaveColors.EmeraldBright.copy(alpha = alpha),
+                        color = WaveColors.AccentBlue.copy(alpha = alpha),
                         radius = radius,
-                        style = Stroke(width = 1.3.dp.toPx())
+                        style = Stroke(width = 1.2.dp.toPx())
                     )
                 }
             }
@@ -446,7 +444,7 @@ fun AnimatedLockOrb(
                 }
                 .clip(RoundedCornerShape(14.dp))
                 .background(bgColor)
-                .border(1.2.dp, borderColor, RoundedCornerShape(14.dp)),
+                .border(1.dp, borderColor, RoundedCornerShape(14.dp)),
             contentAlignment = Alignment.Center
         ) {
             Icon(
@@ -464,7 +462,6 @@ fun LiveRfWaveStrip(
     isActive: Boolean,
     isScanning: Boolean,
     signalBars: Int,
-    accentColor: Color = WaveColors.EmeraldBright,
     modifier: Modifier = Modifier
 ) {
     val infinite = rememberInfiniteTransition(label = "rf_wave_strip")
@@ -474,9 +471,9 @@ fun LiveRfWaveStrip(
         animationSpec = infiniteRepeatable(
             animation = tween(
                 durationMillis = when {
-                    isScanning -> 1250
-                    isActive -> 2600
-                    else -> 3400
+                    isScanning -> 1300
+                    isActive -> 2800
+                    else -> 3600
                 },
                 easing = LinearEasing
             ),
@@ -487,11 +484,11 @@ fun LiveRfWaveStrip(
 
     val ampFactor by animateFloatAsState(
         targetValue = when {
-            isScanning -> 0.86f
-            isActive -> 0.76f
+            isScanning -> 0.85f
+            isActive -> 0.72f
             signalBars >= 3 -> 0.62f
-            signalBars >= 1 -> 0.46f
-            else -> 0.2f
+            signalBars >= 1 -> 0.45f
+            else -> 0.18f
         },
         animationSpec = tween(420),
         label = "rf_amp"
@@ -500,7 +497,7 @@ fun LiveRfWaveStrip(
     Canvas(
         modifier = modifier
             .fillMaxWidth()
-            .height(20.dp)
+            .height(22.dp)
     ) {
         val midY = size.height / 2f
         val maxAmp = (size.height * 0.42f) * ampFactor
@@ -514,7 +511,7 @@ fun LiveRfWaveStrip(
             val t = i.toFloat() / steps.toFloat()
             val x = i * dx
             val envelope = sin(t * PI).toFloat()
-            val y2 = midY + sin(t * 2.0 * PI * 2.2 - phase * 1.15 + 0.9).toFloat() * maxAmp * 0.68f * envelope
+            val y2 = midY + sin(t * 2.0 * PI * 2.2 - phase * 1.15 + 0.9).toFloat() * maxAmp * 0.72f * envelope
             val y1 = midY + sin(t * 2.0 * PI * 3.0 - phase).toFloat() * maxAmp * envelope
 
             if (i == 0) {
@@ -528,7 +525,7 @@ fun LiveRfWaveStrip(
 
         drawLine(
             brush = Brush.horizontalGradient(
-                listOf(Color.Transparent, Color(0xFF27272F), Color.Transparent)
+                listOf(Color.Transparent, Color(0xFF15233B), Color.Transparent)
             ),
             start = Offset(0f, midY),
             end = Offset(size.width, midY),
@@ -540,8 +537,8 @@ fun LiveRfWaveStrip(
             brush = Brush.horizontalGradient(
                 listOf(
                     Color.Transparent,
-                    Color(0xFF52525B).copy(alpha = 0.55f),
-                    Color(0xFF52525B).copy(alpha = 0.55f),
+                    WaveColors.PrimaryBlue.copy(alpha = 0.42f),
+                    WaveColors.PrimaryBlue.copy(alpha = 0.42f),
                     Color.Transparent
                 )
             ),
@@ -553,9 +550,9 @@ fun LiveRfWaveStrip(
             brush = Brush.horizontalGradient(
                 listOf(
                     Color.Transparent,
-                    accentColor.copy(alpha = if (isActive || isScanning) 0.9f else 0.65f),
-                    Color.White.copy(alpha = if (isActive) 0.85f else 0.45f),
-                    accentColor.copy(alpha = if (isActive || isScanning) 0.9f else 0.65f),
+                    WaveColors.AccentBlue.copy(alpha = if (isActive || isScanning) 0.78f else 0.52f),
+                    Color(0xFFDBEAFE).copy(alpha = if (isActive) 0.85f else 0.45f),
+                    WaveColors.AccentBlue.copy(alpha = if (isActive || isScanning) 0.78f else 0.52f),
                     Color.Transparent
                 )
             ),

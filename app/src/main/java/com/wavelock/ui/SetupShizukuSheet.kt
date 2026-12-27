@@ -77,31 +77,31 @@ fun SetupShizukuSheet(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(13.dp))
-                        .background(WaveColors.SurfaceEmeraldTint)
-                        .border(1.dp, WaveColors.Emerald.copy(alpha = 0.45f), RoundedCornerShape(13.dp)),
+                        .size(40.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(WaveColors.SurfaceSelectedBlue)
+                        .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(12.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Shield,
                         contentDescription = null,
-                        tint = WaveColors.EmeraldBright,
-                        modifier = Modifier.size(21.dp)
+                        tint = WaveColors.AccentBlue,
+                        modifier = Modifier.size(20.dp)
                     )
                 }
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(
                         text = "Auto-Pilot Setup",
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.SemiBold,
                         color = WaveColors.TextPrimary
                     )
                     Text(
                         text = "No root or PC needed",
                         fontSize = 12.sp,
-                        color = WaveColors.EmeraldBright
+                        color = WaveColors.AccentBlue
                     )
                 }
             }
@@ -118,7 +118,7 @@ fun SetupShizukuSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(14.dp))
-                        .background(WaveColors.SurfaceAmberTint)
+                        .background(WaveColors.AmberWarn.copy(alpha = 0.12f))
                         .border(1.dp, WaveColors.AmberWarn.copy(alpha = 0.45f), RoundedCornerShape(14.dp))
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -147,7 +147,7 @@ fun SetupShizukuSheet(
                             contentColor = WaveColors.PureBlack
                         )
                     ) {
-                        Text("Download Update", fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                        Text("Download Update", fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
                     }
                 }
             }
@@ -177,15 +177,15 @@ fun SetupShizukuSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(WaveColors.SurfaceAmberTint)
-                        .border(1.dp, WaveColors.AmberWarn.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                        .background(WaveColors.SurfaceSelectedBlue.copy(alpha = 0.65f))
+                        .border(1.dp, Color(0xFF1E3A6E), RoundedCornerShape(12.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.DeveloperMode,
                         contentDescription = null,
-                        tint = WaveColors.AmberWarn,
+                        tint = WaveColors.AccentBlue,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(Modifier.width(8.dp))
@@ -208,7 +208,7 @@ fun SetupShizukuSheet(
                     onClick = { OemBandMenuLauncher.openShizukuOrStore(ctx) },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, WaveColors.BorderActive),
+                    border = BorderStroke(1.dp, Color(0xFF1E3354)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = WaveColors.TextPrimary)
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.OpenInNew, null, modifier = Modifier.size(15.dp))
@@ -219,7 +219,7 @@ fun SetupShizukuSheet(
                     onClick = { OemBandMenuLauncher.openDeveloperOptions(ctx) },
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, WaveColors.BorderActive),
+                    border = BorderStroke(1.dp, Color(0xFF1E3354)),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = WaveColors.TextPrimary)
                 ) {
                     Icon(Icons.Rounded.DeveloperMode, null, modifier = Modifier.size(15.dp))
@@ -241,8 +241,8 @@ fun SetupShizukuSheet(
                     .height(46.dp),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = WaveColors.PrimaryAction,
-                    contentColor = WaveColors.OnPrimaryAction
+                    containerColor = WaveColors.PrimaryBlue,
+                    contentColor = Color.White
                 )
             ) {
                 Text(
@@ -251,7 +251,7 @@ fun SetupShizukuSheet(
                         ControlBackendMode.SHIZUKU_PERMISSION_NEEDED -> "Allow WaveLock"
                         else -> "Check Status"
                     },
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     fontSize = 14.sp
                 )
             }
@@ -269,12 +269,12 @@ private fun SetupStepRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(13.dp))
             .background(WaveColors.CardSurfaceElevated)
             .border(
                 width = 1.dp,
-                color = if (done) WaveColors.Emerald.copy(alpha = 0.5f) else WaveColors.CardBorder,
-                shape = RoundedCornerShape(14.dp)
+                color = if (done) WaveColors.BorderSelectedBlue.copy(alpha = 0.6f) else WaveColors.CardBorder,
+                shape = RoundedCornerShape(13.dp)
             )
             .padding(12.dp),
         verticalAlignment = Alignment.Top
@@ -283,7 +283,7 @@ private fun SetupStepRow(
             modifier = Modifier
                 .size(24.dp)
                 .clip(CircleShape)
-                .background(if (done) WaveColors.Emerald else WaveColors.PureBlack),
+                .background(if (done) WaveColors.PrimaryBlue else Color(0xFF13223C)),
             contentAlignment = Alignment.Center
         ) {
             if (done) {
@@ -294,7 +294,7 @@ private fun SetupStepRow(
                     modifier = Modifier.size(15.dp)
                 )
             } else {
-                Text(step, color = WaveColors.TextPrimary, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                Text(step, color = WaveColors.AccentBlue, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             }
         }
         Spacer(Modifier.width(10.dp))

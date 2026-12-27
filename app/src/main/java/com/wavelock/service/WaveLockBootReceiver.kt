@@ -22,7 +22,10 @@ class WaveLockBootReceiver : BroadcastReceiver() {
 
         val appCtx = context.applicationContext
         runCatching {
-            WaveLockUpdateJobService.schedulePeriodic(appCtx)
+            WaveLockUpdateJobService.schedulePeriodic(
+                appCtx,
+                forceReschedule = action == Intent.ACTION_MY_PACKAGE_REPLACED
+            )
         }
         runCatching {
             BandLockController(appCtx).tryWakeWirelessAdbForShizukuBoot()

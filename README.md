@@ -28,7 +28,7 @@
 ## 📲 How to Download & Install
 
 1. Open **[Releases](https://github.com/Noname24-bot/WaveLock/releases/latest)**.
-2. Tap **`WaveLock-v1.3.apk`** under **Assets** to download it on your Android phone.
+2. Tap **`WaveLock-v1.4.apk`** under **Assets** to download it on your Android phone.
 3. Install the APK and open **WaveLock**.
 4. *(Optional for Auto-Pilot)* Connect **Shizuku** once via Wireless Debugging to unlock automatic background band locking.
 5. Future updates will notify you automatically and install directly inside the app!
