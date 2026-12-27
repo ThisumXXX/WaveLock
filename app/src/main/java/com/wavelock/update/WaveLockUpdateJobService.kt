@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 /**
  * Battery-friendly periodic background JobService (persisted across phone reboots)
  * running at Android's fastest allowed periodic interval (15 minutes) to check
- * GitHub Releases (`Noname24-bot/WaveLock`) and fire an instant heads-up Android
+ * GitHub Releases (`ThisumXXX/WaveLock`) and fire an instant heads-up Android
  * notification the moment a newer WaveLock release goes live.
  */
 class WaveLockUpdateJobService : JobService() {
