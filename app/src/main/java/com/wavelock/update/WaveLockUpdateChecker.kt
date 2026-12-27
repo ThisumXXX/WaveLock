@@ -32,11 +32,11 @@ enum class InstallLaunchResult {
 
 /**
  * Zero-cost GitHub Releases OTA updater, in-app APK downloader/installer, and developer
- * contact/share helper backed directly by `https://github.com/Noname24-bot/WaveLock`.
+ * contact/share helper backed directly by `https://github.com/ThisumXXX/WaveLock`.
  */
 object WaveLockUpdateChecker {
 
-    const val GITHUB_OWNER = "Noname24-bot"
+    const val GITHUB_OWNER = "ThisumXXX"
     const val GITHUB_REPO = "WaveLock"
     const val GITHUB_REPO_URL = "https://github.com/$GITHUB_OWNER/$GITHUB_REPO"
     const val GITHUB_RELEASES_URL = "$GITHUB_REPO_URL/releases/latest"
