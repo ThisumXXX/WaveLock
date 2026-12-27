@@ -36,7 +36,7 @@ class WaveLockFeaturesTest {
     fun githubReleaseParserExtractsNewerApkAssetAndRejectsDraftOrInsecure() {
         val json = """
             {
-              "html_url": "https://github.com/Noname24-bot/WaveLock/releases/tag/v1.3",
+              "html_url": "https://github.com/ThisumXXX/WaveLock/releases/tag/v1.3",
               "tag_name": "v1.3",
               "draft": false,
               "prerelease": false,
@@ -44,12 +44,12 @@ class WaveLockFeaturesTest {
                 {
                   "name": "checksums.txt",
                   "size": 128,
-                  "browser_download_url": "https://github.com/Noname24-bot/WaveLock/releases/download/v1.3/checksums.txt"
+                  "browser_download_url": "https://github.com/ThisumXXX/WaveLock/releases/download/v1.3/checksums.txt"
                 },
                 {
                   "name": "WaveLock-v1.3.apk",
                   "size": 1184200,
-                  "browser_download_url": "https://github.com/Noname24-bot/WaveLock/releases/download/v1.3/WaveLock-v1.3.apk"
+                  "browser_download_url": "https://github.com/ThisumXXX/WaveLock/releases/download/v1.3/WaveLock-v1.3.apk"
                 }
               ],
               "body": "## What's New\n- Faster 5G handoff\n- Smoother animations"
@@ -62,7 +62,7 @@ class WaveLockFeaturesTest {
         assertEquals("1.3", newer.versionName)
         assertEquals(1184200L, newer.apkSizeBytes)
         assertEquals(
-            "https://github.com/Noname24-bot/WaveLock/releases/download/v1.3/WaveLock-v1.3.apk",
+            "https://github.com/ThisumXXX/WaveLock/releases/download/v1.3/WaveLock-v1.3.apk",
             newer.apkUrl
         )
         assertTrue(newer.notes.contains("Faster 5G handoff"))
@@ -88,7 +88,7 @@ class WaveLockFeaturesTest {
         // Insecure http:// APK download URL must be rejected
         assertNull(
             WaveLockUpdateChecker.parseGitHubReleaseJson(
-                json.replace("https://github.com/Noname24-bot/WaveLock/releases/download", "http://github.com/Noname24-bot/WaveLock/releases/download"),
+                json.replace("https://github.com/ThisumXXX/WaveLock/releases/download", "http://github.com/ThisumXXX/WaveLock/releases/download"),
                 currentVersionName = "1.0"
             )
         )
