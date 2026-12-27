@@ -3,18 +3,18 @@
   <h1>WaveLock</h1>
   <p><strong>100% Free Smart 4G LTE &amp; 5G Band Lock &amp; Signal Stabilizer for Sri Lanka</strong></p>
   <p>
-    <a href="https://github.com/Noname24-bot/WaveLock/releases/latest">
-      <img src="https://img.shields.io/github/v/release/Noname24-bot/WaveLock?style=for-the-badge&label=Latest%20Release&labelColor=020409&color=1D4ED8" alt="Latest Release" />
+    <a href="https://github.com/ThisumXXX/WaveLock/releases/latest">
+      <img src="https://img.shields.io/github/v/release/ThisumXXX/WaveLock?style=for-the-badge&label=Latest%20Release&labelColor=020409&color=1D4ED8" alt="Latest Release" />
     </a>
-    <a href="https://github.com/Noname24-bot/WaveLock/releases">
-      <img src="https://img.shields.io/github/downloads/Noname24-bot/WaveLock/total?style=for-the-badge&label=Downloads&labelColor=020409&color=2563EB" alt="Total Downloads" />
+    <a href="https://github.com/ThisumXXX/WaveLock/releases">
+      <img src="https://img.shields.io/github/downloads/ThisumXXX/WaveLock/total?style=for-the-badge&label=Downloads&labelColor=020409&color=2563EB" alt="Total Downloads" />
     </a>
     <img src="https://img.shields.io/badge/Android-8.0%20--%2017-1D4ED8?style=for-the-badge&labelColor=020409" alt="Android 8.0 to 17" />
     <img src="https://img.shields.io/badge/Price-100%25%20Free%20%C2%B7%20Zero%20Ads-059669?style=for-the-badge&labelColor=020409" alt="100% Free" />
   </p>
   <p>Supported Networks: <strong>Dialog</strong> · <strong>SLT-Mobitel</strong> · <strong>Hutch</strong> · <strong>Airtel</strong></p>
   <p>
-    <a href="https://github.com/Noname24-bot/WaveLock/releases/latest">
+    <a href="https://github.com/ThisumXXX/WaveLock/releases/latest">
       <strong>⬇️ Download Latest WaveLock APK (GitHub Releases)</strong>
     </a>
   </p>
@@ -38,7 +38,7 @@
 
 ## 📲 Download & Quick Setup
 
-1. Open **[GitHub Releases](https://github.com/Noname24-bot/WaveLock/releases/latest)**.
+1. Open **[GitHub Releases](https://github.com/ThisumXXX/WaveLock/releases/latest)**.
 2. Tap **`WaveLock-v1.4.apk`** under **Assets** to download & install on Android 8.0 – 17.
 3. Open **WaveLock** and grant Signal & Notification permissions.
 4. *(Optional for Automatic Band Locking)* Connect **Shizuku** once via Wireless Debugging — zero root and zero PC needed.
@@ -48,6 +48,6 @@
 
 ## 👤 Developer & Support
 
-- **Developer:** [Thisum XXX (@Noname24-bot)](https://github.com/Noname24-bot)
+- **Developer:** [Thisum XXX (@ThisumXXX)](https://github.com/ThisumXXX)
 - **Contact / WhatsApp:** [`0720676810`](https://wa.me/94720676810)
 - **Supported Brands:** Samsung, Xiaomi / Redmi / POCO, Oppo, Realme, OnePlus, Vivo / iQOO, Google Pixel, ZTE & generic Android 8–17 devices
